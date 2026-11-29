@@ -1,5 +1,6 @@
 'use client';
 
+import { PALETTE_SOLID, type PaletteKey } from '@/config/palettes';
 import { inspirationBrands, inspirationRefs, inspirationTitle, similarityOf } from '@/models/domain/inspiration';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { profileOf } from '@/models/domain/profile';
@@ -15,6 +16,9 @@ type Palette = typeof CAFE;
 
 /** Lee la paleta que tiene puesta la página (OLED, medianoche, blanco, grafito o café). */
 function activePalette(): Palette {
+  // Diseño Vidrio: en pantalla los colores son translúcidos; la ficha usa los sólidos de la paleta elegida
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-design') === 'vidrio')
+    return PALETTE_SOLID[(document.documentElement.getAttribute('data-palette') as PaletteKey) || 'aurora'] ?? PALETTE_SOLID.aurora;
   try {
     const css = getComputedStyle(document.documentElement);
     const v = (name: string, fallback: string) => css.getPropertyValue(`--color-${name}`).trim() || fallback;

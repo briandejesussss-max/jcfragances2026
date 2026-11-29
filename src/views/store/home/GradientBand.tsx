@@ -10,7 +10,7 @@ const ITEMS = [
 /** Franja inclinada con degradado y texto que corre. */
 export function GradientBand() {
   return (
-    <div className={styles.bandWrap} aria-hidden='true'>
+    <div className={`${styles.bandWrap} band-wrap`} aria-hidden='true'>
       <div className={styles.band}>
         <div className={styles.bandTrack}>
           {[...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS].map((t, i) => (

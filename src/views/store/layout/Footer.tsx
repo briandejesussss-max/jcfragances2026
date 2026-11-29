@@ -6,7 +6,7 @@ import type { StoreConfig } from '@/models/types';
 export function Footer({ config }: { config: StoreConfig }) {
   const igUrl = config.instagramUrl || `https://www.instagram.com/${config.instagram.replace(/^@/, '')}`;
   return (
-    <footer className="border-t border-dashed border-cork bg-walnut">
+    <footer className="glass-footer border-t border-dashed border-cork bg-walnut">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
           <p className="text-sm font-medium uppercase tracking-[0.06em]">{config.name}</p>

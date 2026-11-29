@@ -3,6 +3,7 @@ import { Inter, Outfit } from 'next/font/google';
 import { PALETTE_BOOT_SCRIPT } from '@/config/palettes';
 import './globals.css';
 import './aurora.css';
+import './vidrio.css';
 import './app-feel.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#07060b',
+  themeColor: '#140e0a',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

@@ -107,8 +107,8 @@ export interface Inspiration extends InspirationRef {
   others?: InspirationRef[];
 }
 
-/** Versión ligera para listados: sin pirámide ni foto de fondo. */
-export type FragranceSummary = Omit<Fragrance, 'pyramid' | 'bgImage'> & { position: number };
+/** Versión ligera para listados: sin pirámide (la foto de fondo se usa para el ambiente de "Vidrio"). */
+export type FragranceSummary = Omit<Fragrance, 'pyramid'> & { position: number };
 
 export interface StoreConfig {
   name: string;

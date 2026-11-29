@@ -43,7 +43,7 @@ export function Catalog() {
         </div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {shown.map((f, i) => (
               <FragranceCard key={f.id} fragrance={f} priority={i < 3} />
             ))}

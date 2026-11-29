@@ -135,3 +135,115 @@ html:not([data-palette]) .promo-bar {
     height: calc(9rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/*
+ * Entrada a la tienda (IntroSplash): logo, luego un círculo que crece desde la esquina
+ * inferior izquierda y descubre la página. Solo CSS; se quita sola a los ~1.9 s.
+ */
+@property --intro-r {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--color-ember) 16%, transparent), transparent 70%),
+    #0c0806;
+  color: #fff;
+  pointer-events: none;
+  /* El "agujero" circular que deja ver la página */
+  -webkit-mask: radial-gradient(circle at 0% 100%, transparent var(--intro-r), #000 calc(var(--intro-r) + 1px));
+  mask: radial-gradient(circle at 0% 100%, transparent var(--intro-r), #000 calc(var(--intro-r) + 1px));
+  animation:
+    intro-open 0.75s cubic-bezier(0.65, 0, 0.35, 1) 1.05s forwards,
+    intro-away 0.01s linear 1.85s forwards;
+}
+html.intro-skip .intro {
+  display: none;
+}
+.intro-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: intro-mark 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 18px 50px -10px color-mix(in srgb, var(--color-ember) 45%, transparent);
+}
+.intro-initials {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.08);
+}
+.intro-name {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.intro-tag {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+@keyframes intro-mark {
+  0% {
+    opacity: 0;
+    scale: 0.85;
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+@keyframes intro-open {
+  to {
+    --intro-r: 150%;
+  }
+}
+@keyframes intro-away {
+  to {
+    visibility: hidden;
+  }
+}
+/* La página aparece por capas mientras el círculo se abre */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.intro-skip) .store-root main .route-enter > * {
+    animation: intro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(1.25s + var(--intro-i, 0) * 0.08s);
+  }
+  html:not(.intro-skip) .store-root main .route-enter > *:nth-child(2) { --intro-i: 1; }
+  html:not(.intro-skip) .store-root main .route-enter > *:nth-child(3) { --intro-i: 2; }
+  html:not(.intro-skip) .store-root main .route-enter > *:nth-child(n + 4) { --intro-i: 3; }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
