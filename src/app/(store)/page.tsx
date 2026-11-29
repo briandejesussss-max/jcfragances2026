@@ -6,7 +6,9 @@ import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { BuildDecant } from '@/views/store/home/BuildDecant';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
 import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
+import { FamilyTiles } from '@/views/store/home/FamilyTiles';
 import { FinderPromo } from '@/views/store/home/FinderPromo';
+import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
 import { GradientBand } from '@/views/store/home/GradientBand';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
@@ -33,7 +35,13 @@ export default async function HomePage() {
     <>
       {carousel.length ? (
         <>
-          <FeaturedCarousel ids={carousel} newIds={newIds} />
+          <GlassGreeting />
+          {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
+          <div className="vidrio-hero">
+            <FeaturedCarousel ids={carousel} newIds={newIds} />
+            <HomeKpis />
+          </div>
+          <FamilyTiles fragrances={fragrances} />
           <GradientBand />
           <BuildDecant featuredId={carousel[0]} />
           <Occasions items={resolveOccasions(home, fragrances)} />
@@ -41,8 +49,10 @@ export default async function HomePage() {
       ) : (
         <Hero config={config} fragrances={fragrances} />
       )}
-      <SocialProof />
-      <FinderPromo />
+      <div className="not-vidrio">
+        <SocialProof />
+        <FinderPromo />
+      </div>
       <RecentlyViewed />
       <CuratedShelf />
       <BrandsCarousel />

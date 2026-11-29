@@ -3,14 +3,13 @@
 import { useEffect, useState, useTransition } from 'react';
 import { getCheckoutDefaultsAction } from '@/controllers/account.controller';
 import { placeOrder, type PlacedOrder } from '@/controllers/checkout.controller';
+import { prefersReducedMotion, TruckButton, wait, type TruckState } from './TruckButton';
 import { track } from '@/lib/analytics/track';
 import { MEXICAN_STATES } from '@/models/domain/address';
 import { CUSTOMER_REQUIRED } from '@/models/domain/orders';
 import type { Customer } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
-import { Button } from '@/views/shared/Button';
 import { Field, Input, Select } from '@/views/shared/Field';
-import { useToast } from '@/views/shared/Toast';
 import { usePersistentState } from '../state/usePersistentState';
 import { useStore } from '../state/StoreProvider';
 import { useZipLookup } from './useZipLookup';
@@ -20,12 +19,12 @@ const EMPTY: Customer = { name: '', phone: '', email: '', street: '', numExt: ''
 /** Datos de entrega y envío del pedido. El total definitivo lo calcula el servidor. */
 export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: PlacedOrder, email: string) => void; disabled: boolean; coupon?: string }) {
   const { cart } = useStore();
-  const notify = useToast();
   // Se recuerdan los datos en este dispositivo para la próxima compra.
   const [c, setC] = usePersistentState<Customer>('jf26_customer', EMPTY);
   const [noExt, setNoExt] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [truck, setTruck] = useState<TruckState>('idle');
   const zip = useZipLookup(c.cp);
 
   const set = (k: keyof Customer, v: string) => setC((prev) => ({ ...prev, [k]: v }));
@@ -72,15 +71,27 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
       setError('Completa tus datos de entrega');
       return;
     }
+    const reduced = prefersReducedMotion();
+    const started = Date.now();
+    setTruck('loading');
     startTransition(async () => {
-      notify('Verificando disponibilidad...', 1500);
       const res = await placeOrder({ customer: { ...c, numExt: noExt ? 'S/N' : c.numExt }, lines: cart, coupon });
       if (!res.ok) {
+        setTruck('idle');
         setError(res.error);
         return;
       }
       track('order_placed');
+      // El camión termina de cargar la caja, se va y el botón confirma; luego aparece el pago
+      if (!reduced) {
+        await wait(Math.max(0, 1500 - (Date.now() - started)));
+        setTruck('go');
+        await wait(850);
+      }
+      setTruck('done');
+      await wait(reduced ? 400 : 1000);
       onPlaced(res.data, c.email);
+      setTruck('idle');
     });
   };
 
@@ -146,9 +157,7 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
         </Field>
       </div>
       {error && <Alert>{error}</Alert>}
-      <Button type="submit" variant="cream" size="lg" className="w-full" disabled={disabled || pending}>
-        {pending ? 'Registrando pedido…' : 'Confirmar pedido'}
-      </Button>
+      <TruckButton state={truck} disabled={disabled || pending} />
     </form>
   );
 }

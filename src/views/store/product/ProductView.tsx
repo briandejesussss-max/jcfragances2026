@@ -14,6 +14,7 @@ import { ProductSwipeNav } from './ProductNav';
 import { ProductActions } from './ProductActions';
 import { ProductPurchase } from './ProductPurchase';
 import { ProductTabs } from './ProductTabs';
+import { AmbientImage } from '../state/Ambient';
 import { ScentStory } from './ScentStory';
 import { StickyBuyBar } from './StickyBuyBar';
 import { RecentlyViewed } from '../home/RecentlyViewed';
@@ -28,11 +29,12 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
   const bg = (f.bgImage ?? '').trim();
   return (
     <article className="pb-16">
+      <AmbientImage src={bg || undefined} />
       <div className={cn(styles.stage, 'border-b border-dashed border-cork')}>
         {bg ? (
-          <div className={styles.photo} style={{ backgroundImage: cssUrl(bg) }} aria-hidden="true" />
+          <div className={cn(styles.photo, 'pdp-photo')} style={{ backgroundImage: cssUrl(bg) }} aria-hidden="true" />
         ) : (
-          f.image && <div className={styles.backdrop} style={{ backgroundImage: cssUrl(f.image) }} aria-hidden="true" />
+          f.image && <div className={cn(styles.backdrop, 'pdp-photo')} style={{ backgroundImage: cssUrl(f.image) }} aria-hidden="true" />
         )}
         <div className="mx-auto max-w-5xl px-4 pb-8 pt-5">
           <div className="flex items-center justify-between gap-3">

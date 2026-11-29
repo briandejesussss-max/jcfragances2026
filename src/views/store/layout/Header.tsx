@@ -2,6 +2,7 @@
 
 import { SmartImage } from '@/views/shared/SmartImage';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { PaletteSwitcher } from '@/views/shared/PaletteSwitcher';
@@ -18,13 +19,23 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase() || 'JS';
 
+const PILLS = [
+  ['/', 'Inicio'],
+  ['/#catalogo', 'Catálogo'],
+  ['/encuentra-tu-perfume', 'Encuentra tu perfume'],
+  ['/familia/frescos', 'Familias'],
+  ['/ayuda', 'Ayuda'],
+] as const;
+const isOn = (path: string, href: string) => (href === '/' ? path === '/' : href === '/#catalogo' ? path.startsWith('/perfume') : path.startsWith(href.replace(/\/[^/]*$/, '') || href));
+
 export function Header() {
   const { config, cart, setCartOpen, setMenuOpen } = useStore();
+  const path = usePathname() ?? '/';
   const count = cart.reduce((a, l) => a + l.qty, 0);
 
   return (
-    <header className={cn(styles.bar, 'aurora-header sticky top-0 z-40')}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+    <header className={cn(styles.bar, 'aurora-header glass-header sticky top-0 z-40')}>
+      <div className="glass-header-row mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="Abrir menú" className="rounded-full p-2 text-cream hover:bg-bark">
           <Menu className="size-5" />
         </button>
@@ -40,6 +51,15 @@ export function Header() {
             <span className="hidden truncate text-[11px] uppercase tracking-[0.1em] text-sand sm:block">{config.tagline}</span>
           </span>
         </Link>
+
+        {/* "Vidrio" en computadora: menú en píldoras al centro (el CSS lo oculta en otras paletas) */}
+        <nav className="glass-pills" aria-label="Secciones">
+          {PILLS.map(([href, label]) => (
+            <Link key={href} href={href} className={cn('glass-pill', isOn(path, href) && 'is-on')}>
+              {label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex items-center gap-1">
           <PaletteSwitcher />

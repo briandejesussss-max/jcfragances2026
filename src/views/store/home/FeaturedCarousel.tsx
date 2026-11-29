@@ -8,6 +8,7 @@ import { minSizePrice, sizeState } from '@/models/domain/sizes';
 import type { Fragrance } from '@/models/types';
 import { buttonClass } from '@/views/shared/Button';
 import { SmartImage } from '@/views/shared/SmartImage';
+import { useAmbient } from '../state/Ambient';
 import { useStore } from '../state/StoreProvider';
 import styles from './FeaturedCarousel.module.css';
 
@@ -57,6 +58,9 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
     return () => clearTimeout(t);
   }, [i, auto, list.length]);
 
+  // "Vidrio": el fondo de la página es la foto de ambiente del perfume que se está mostrando
+  useAmbient(list.length ? list[i % list.length].bgImage : undefined);
+
   if (!list.length) return null;
   const idx = i % list.length;
   const f = list[idx] as Fragrance;
@@ -101,7 +105,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
         </div>
       )}
 
-      <div key={f.id} className={styles.slide} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
+      <div key={f.id} className={`${styles.slide} glass-panel`} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
         <div className={`${styles.text} relative z-10 order-2 sm:order-1`}>
           <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
             {newIds.includes(f.id) ? '✦ Nuevo en la tienda' : '✦ Destacado'} · {idx + 1}/{list.length}

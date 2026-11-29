@@ -63,7 +63,7 @@ export default async function FamilyPage({ params }: { params: Promise<{ slug: s
       </nav>
 
       {list.length ? (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <div className="catalog-grid mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {list.map((f, i) => (
             <FragranceCard key={f.id} fragrance={f} priority={i < 3} />
           ))}
