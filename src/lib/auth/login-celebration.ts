@@ -19,14 +19,19 @@ const mask = (email: string) => {
 /** Cómo entró: p = contraseña, g = Google, l = enlace por correo */
 export type LoginMethod = 'p' | 'g' | 'l';
 
-export function loginCelebrationValue(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p'): string {
+/**
+ * `profileName`: el nombre guardado en su perfil (tiene prioridad). Si no hay nombre,
+ * la bienvenida dice solo "¡Hola de nuevo!" (no se usa el correo como nombre).
+ */
+export function loginCelebrationValue(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p', profileName?: string | null): string {
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
-  const full = String(meta.name ?? meta.full_name ?? '').trim();
-  const name = (full.split(/\s+/)[0] || (user?.email ?? '').split('@')[0] || '').slice(0, 24);
+  const full = String(profileName || meta.name || meta.full_name || '').trim();
+  const first = full.split(/\s+/)[0] ?? '';
+  const name = (first ? first.charAt(0).toUpperCase() + first.slice(1) : '').slice(0, 24);
   return JSON.stringify({ n: name, e: mask(user?.email ?? ''), m: method });
 }
 
-export async function markJustLoggedIn(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p') {
+export async function markJustLoggedIn(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p', profileName?: string | null) {
   const jar = await cookies();
-  jar.set(LOGIN_COOKIE, loginCelebrationValue(user, method), { path: '/', maxAge: 120, sameSite: 'lax' });
+  jar.set(LOGIN_COOKIE, loginCelebrationValue(user, method, profileName), { path: '/', maxAge: 120, sameSite: 'lax' });
 }
