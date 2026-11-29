@@ -9,6 +9,8 @@ export const PYRAMID_SECTION_LABEL: Record<PyramidSection, string> = { top: 'Sal
 export const PYRAMID_DEFAULT_EMOJI: Record<PyramidSection, string> = { top: '🌿', mid: '🌸', base: '🪵' };
 
 const IMG_BANK: Array<[RegExp, string]> = [
+  // Primero las especias: "pimienta rosa" es pimienta, no rosa
+  [/pimienta|jengibre/i, 'https://images.unsplash.com/photo-1599909533681-74046c648d7e?w=240&q=75'],
   [/bergamota|lim[oó]n|lima\b|yuzu|c[ií]trico/i, 'https://images.unsplash.com/photo-1590502593747-42a996133562?w=240&q=75'],
   [/naranja|mandarina|neroli|toronja|pomelo/i, 'https://images.unsplash.com/photo-1547514701-42782101795e?w=240&q=75'],
   [/manzana/i, 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=240&q=75'],
@@ -29,12 +31,12 @@ const IMG_BANK: Array<[RegExp, string]> = [
   [/[aá]mbar|ambroxan|resina|incienso|mirra/i, 'https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?w=240&q=75'],
   [/tabaco|cuero|gamuza/i, 'https://images.unsplash.com/photo-1527195575508-5b138d14a35b?w=240&q=75'],
   [/menta|albahaca|romero|salvia|hoja|t[eé]|musgo/i, 'https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=240&q=75'],
-  [/pimienta|jengibre/i, 'https://images.unsplash.com/photo-1599909533681-74046c648d7e?w=240&q=75'],
   [/marin|agua|acu[aá]tic|sal\b|brisa/i, 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=240&q=75'],
   [/almizcle|musk/i, 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=240&q=75'],
 ];
 
 const EMOJI_BANK: Array<[RegExp, string]> = [
+  [/pimienta|jengibre|chile/i, '🌶️'],
   [/bergamota|lim[oó]n|lima\b|c[ií]trico|yuzu|toronja|pomelo/i, '🍋'],
   [/naranja|mandarina|neroli/i, '🍊'],
   [/manzana/i, '🍎'],
@@ -60,7 +62,6 @@ const EMOJI_BANK: Array<[RegExp, string]> = [
   [/incienso|mirra|humo|resina/i, '💨'],
   [/cuero|gamuza/i, '🟤'],
   [/tabaco|canela|clavo|cardamomo|nuez moscada|especia/i, '🍂'],
-  [/pimienta|jengibre|chile/i, '🌶️'],
   [/menta|hierbabuena|albahaca|salvia|romero|tomillo|hoja|hierba|t[eé] verde|musgo/i, '🌿'],
   [/t[eé]\b/i, '🍵'],
   [/marin|agua|acu[aá]tic|oc[eé]ano|sal\b|brisa/i, '🌊'],
@@ -199,4 +200,75 @@ export function notesPhrase(notes: { t: string }[], max = 2): string {
   const rest = names.length - shown.length;
   if (rest > 0) return `${shown.join(', ')} y ${rest} más`;
   return shown.length > 1 ? `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)}` : shown[0];
+}
+
+const LEADING_EMOJI = /^((?:\p{Extended_Pictographic}|\p{Emoji_Component}|️|‍)+)\s*/u;
+
+/** "🍋 Bergamota de Calabria" → { e: '🍋', t: 'Bergamota de Calabria' } */
+function splitEmoji(raw: string): { e: string; t: string } {
+  const s = raw.replace(/^[\s\-*•–—]+/, '').trim();
+  const m = s.match(LEADING_EMOJI);
+  const e = m && /\p{Extended_Pictographic}/u.test(m[1]) ? m[1].trim() : '';
+  const t = (m ? s.slice(m[0].length) : s)
+    .replace(/\p{Extended_Pictographic}️?/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { e, t: t === t.toUpperCase() && /\p{L}{2}/u.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t };
+}
+
+/**
+ * Texto pegado con todas las notas → pirámide.
+ * Entiende títulos ("Notas de salida", "Corazón:", "Fondo -"), viñetas, comas, "·" y emojis.
+ * Sin títulos, reparte la lista en tercios (salida, corazón, fondo).
+ * Cada nota trae su emoji (el que venía o uno adivinado) y foto automática si hay.
+ * `keep`: notas que ya existían; si una se repite, conserva su foto y emoji.
+ */
+export function parseNotesBlock(text: string, keep?: Pyramid): Pyramid {
+  const known = new Map<string, PyramidNote>();
+  for (const s of PYRAMID_SECTIONS) for (const n of keep?.[s] ?? []) known.set(n.t.trim().toLowerCase(), n);
+
+  const make = (raw: string, s: PyramidSection): PyramidNote | null => {
+    const { e, t } = splitEmoji(raw);
+    if (!t || !/\p{L}/u.test(t) || t.length > 60) return null;
+    const prev = known.get(t.toLowerCase());
+    if (prev) return prev;
+    const img = guessImage(t);
+    return { e: e || guessEmoji(t, s), t, ...(img ? { img } : {}) };
+  };
+
+  const out = emptyPyramid();
+  const sections = compactNotes(text);
+  const titled = sections.filter((x) => x.title);
+  if (titled.length) {
+    for (const sec of sections) {
+      const s: PyramidSection = sec.title === 'Salida' || !sec.title ? 'top' : sec.title === 'Corazón' ? 'mid' : 'base';
+      for (const raw of sec.notes) {
+        const n = make(raw, s);
+        if (n) out[s].push(n);
+      }
+    }
+  } else {
+    const all = sections.flatMap((x) => x.notes);
+    const a = Math.ceil(all.length / 3);
+    const b = Math.ceil((all.length - a) / 2);
+    all.forEach((raw, i) => {
+      const s: PyramidSection = i < a ? 'top' : i < a + b ? 'mid' : 'base';
+      const n = make(raw, s);
+      if (n) out[s].push(n);
+    });
+  }
+  // Sin notas repetidas dentro de la misma sección
+  for (const s of PYRAMID_SECTIONS) {
+    const seen = new Set<string>();
+    out[s] = out[s].filter((n) => (seen.has(n.t.toLowerCase()) ? false : (seen.add(n.t.toLowerCase()), true)));
+  }
+  return out;
+}
+
+/** Junta dos pirámides sin repetir notas (la de `extra` va al final de cada sección). */
+export function mergePyramids(base: Pyramid, extra: Pyramid): Pyramid {
+  const out = emptyPyramid();
+  const all = new Set(PYRAMID_SECTIONS.flatMap((s) => (base[s] ?? []).map((n) => n.t.toLowerCase())));
+  for (const s of PYRAMID_SECTIONS) out[s] = [...(base[s] ?? []), ...(extra[s] ?? []).filter((n) => !all.has(n.t.toLowerCase()))];
+  return out;
 }
