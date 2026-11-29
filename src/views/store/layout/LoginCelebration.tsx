@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Check, Heart, KeyRound, Mail, Package } from 'lucide-react';
 import styles from './LoginCelebration.module.css';
 
@@ -29,11 +30,14 @@ type Phase = 0 | 1 | 2 | 3;
 export function LoginCelebration() {
   const [who, setWho] = useState<{ n: string; e: string; m: string } | null>(null);
   const [phase, setPhase] = useState<Phase>(0);
+  // Al entrar, la tienda no se recarga: cambia de página. Por eso se revisa el aviso en cada cambio de página.
+  const pathname = usePathname();
 
   useEffect(() => {
     const v = readAndClear();
     if (!v) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- el aviso vive en una cookie del navegador
+    setPhase(0);
     setWho(v);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -42,7 +46,7 @@ export function LoginCelebration() {
     }
     const t = [setTimeout(() => setPhase(1), 1100), setTimeout(() => setPhase(2), 1900), setTimeout(() => setPhase(3), 2600)];
     return () => t.forEach(clearTimeout);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (phase !== 3) return;

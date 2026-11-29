@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { LOGIN_COOKIE, loginCelebrationValue } from '@/lib/auth/login-celebration';
+import { getProfile } from '@/models/repositories/profile.repository';
 
 /**
  * Controlador HTTP de regreso de Supabase Auth: confirmación de correo, enlace mágico,
@@ -32,7 +33,8 @@ export async function GET(request: NextRequest) {
   // Entró con Google o con enlace: la tienda muestra la animación de verificación
   if (ok && type !== 'recovery') {
     const { data } = await db.auth.getUser();
-    if (data.user) res.cookies.set(LOGIN_COOKIE, loginCelebrationValue(data.user, data.user.app_metadata?.provider === 'google' ? 'g' : 'l'), { path: '/', maxAge: 120, sameSite: 'lax' });
+    const profile = data.user ? await getProfile(db, data.user.id).catch(() => null) : null;
+    if (data.user) res.cookies.set(LOGIN_COOKIE, loginCelebrationValue(data.user, data.user.app_metadata?.provider === 'google' ? 'g' : 'l', profile?.name), { path: '/', maxAge: 120, sameSite: 'lax' });
   }
   return res;
 }

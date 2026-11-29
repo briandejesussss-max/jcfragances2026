@@ -71,7 +71,8 @@ export async function passwordLoginAction(_prev: FormState, fd: FormData): Promi
   const db = await createSupabaseServerClient();
   const { data, error } = await db.auth.signInWithPassword({ email, password });
   if (error) return { error: authMessage(error.message) };
-  await markJustLoggedIn(data.user);
+  const profile = data.user ? await getProfile(db, data.user.id).catch(() => null) : null;
+  await markJustLoggedIn(data.user, 'p', profile?.name);
   redirect(safeNext(str(fd, 'next')));
 }
 
