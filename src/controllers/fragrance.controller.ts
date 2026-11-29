@@ -81,6 +81,20 @@ export async function deleteFragranceAction(id: string): Promise<ActionResult> {
   });
 }
 
+/** Archiva (oculta de la tienda sin borrar nada) o restaura una fragancia. */
+export async function setFragranceArchivedAction(id: string, archived: boolean): Promise<ActionResult> {
+  return runAction(async () => {
+    const db = await requireAdminAction();
+    const f = await getFragrance(db, id);
+    if (!f) throw new UserError('No se encontró la fragancia');
+    const { archived: _prev, ...rest } = f;
+    void _prev;
+    await saveFragrance(db, archived ? { ...rest, archived: true } : rest);
+    updateTag(CATALOG_TAG);
+    return undefined;
+  });
+}
+
 /** Aplica los precios sugeridos por la calculadora de decants (claves 3ml, 5ml, 10ml). */
 export async function applyDecantPricesAction(id: string, prices: Record<string, number>): Promise<ActionResult> {
   return runAction(async () => {

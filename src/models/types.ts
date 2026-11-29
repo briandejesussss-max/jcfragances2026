@@ -82,6 +82,8 @@ export interface Fragrance {
   stock?: Stock;
   /** Perfume original en el que está inspirado (opcional). */
   inspiration?: Inspiration;
+  /** Archivada: no se ve ni se vende en la tienda, pero conserva todos sus datos. */
+  archived?: boolean;
 }
 
 export type Similarity = 'muy' | 'similar' | 'toque';

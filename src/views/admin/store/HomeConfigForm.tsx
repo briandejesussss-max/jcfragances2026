@@ -21,7 +21,7 @@ import { resizeImage } from '../shared/image-tools';
 export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefined; fragrances: FragranceSummary[] }) {
   const router = useRouter();
   const notify = useToast();
-  const withImg = fragrances.filter((f) => f.image);
+  const withImg = fragrances.filter((f) => f.image && !f.archived);
   const [carousel, setCarousel] = useState<string[]>(home?.carouselIds?.length ? home.carouselIds : home?.featuredId ? [home.featuredId] : []);
   const [occasions, setOccasions] = useState(DEFAULT_OCCASIONS.map((d, i) => ({ title: home?.occasions?.[i]?.title ?? d.title, fragranceId: home?.occasions?.[i]?.fragranceId ?? '' })));
   const [photos, setPhotos] = useState<InstagramPhoto[]>(home?.instagram ?? []);
