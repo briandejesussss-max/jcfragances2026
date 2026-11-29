@@ -30,10 +30,11 @@ export interface CatalogData {
 const loadCatalog = unstable_cache(
   async () => {
     const db = createSupabasePublicClient();
-    const [config, fragrances] = await Promise.all([getStoreConfig(db), listFragranceSummaries(db)]);
-    return { config, fragrances };
+    const [config, all] = await Promise.all([getStoreConfig(db), listFragranceSummaries(db)]);
+    // Las archivadas no existen para la tienda (ni catálogo, ni portada, ni ficha)
+    return { config, fragrances: all.filter((f) => !f.archived) };
   },
-  ['catalog-v1'],
+  ['catalog-v2'],
   { tags: [CATALOG_TAG], revalidate: REVALIDATE_SECONDS },
 );
 

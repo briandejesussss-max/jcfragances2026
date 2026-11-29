@@ -31,7 +31,7 @@ export function buildOrderItems(lines: CartLine[], byId: Map<string, Fragrance>,
   for (const l of lines) {
     const f = byId.get(l.fragId);
     const qty = Math.floor(Number(l.qty));
-    if (!f || !(qty > 0) || qty > 50) {
+    if (!f || f.archived || !(qty > 0) || qty > 50) {
       errors.push('Una fragancia de tu bolsa ya no está disponible');
       continue;
     }
