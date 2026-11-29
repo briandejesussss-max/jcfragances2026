@@ -17,9 +17,10 @@ const TINTS = ['var(--color-ember)', '#9b5dff', '#ff8a1e', '#3ec7ff', '#3ecf8e',
 /** Notas para los chips: las primeras del texto de notas (con su emoji si lo trae). */
 const notesOf = (text: string | undefined) =>
   (text ?? '')
-    .split(/[,\n]|\.\s/)
-    .map((t) => t.replace(/\.$/, '').trim())
-    .filter((t) => t && t.length < 26)
+    .split(/[,\n·]|\.\s/)
+    .map((t) => t.replace(/\.$/, '').replace(/^[\s\-*•–—]+/, '').trim())
+    // Sin títulos como "Notas de salida" / "Corazón:" ni renglones vacíos
+    .filter((t) => t && t.length < 26 && !/^(\p{Extended_Pictographic}|\s)*(notas?\s+de\s+)?(salida|coraz[oó]n|fondo|base|apertura)\b/iu.test(t) && !/:$/.test(t))
     .slice(0, 4);
 
 /**
