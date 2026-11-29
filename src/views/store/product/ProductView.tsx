@@ -29,7 +29,7 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
   const bg = (f.bgImage ?? '').trim();
   return (
     <article className="pb-16">
-      <AmbientImage src={bg || undefined} />
+      <AmbientImage src={bg || undefined} fallback={f.image} />
       <div className={cn(styles.stage, 'border-b border-dashed border-cork')}>
         {bg ? (
           <div className={cn(styles.photo, 'pdp-photo')} style={{ backgroundImage: cssUrl(bg) }} aria-hidden="true" />

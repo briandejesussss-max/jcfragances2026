@@ -6,6 +6,7 @@ import { getCatalog } from '@/controllers/catalog.controller';
 import { FAMILIES, FAMILY_BY_KEY, familiesOf, familyHref, type FamilyKey } from '@/models/domain/families';
 import { buttonClass } from '@/views/shared/Button';
 import { FragranceCard } from '@/views/store/catalog/FragranceCard';
+import { AmbientImage } from '@/views/store/state/Ambient';
 
 // Igual que el inicio: estática y se regenera cuando cambia el catálogo
 export const revalidate = 600;
@@ -33,8 +34,11 @@ export default async function FamilyPage({ params }: { params: Promise<{ slug: s
     .map((x) => x.f);
   const counts = new Map(FAMILIES.map((x) => [x.key, fragrances.filter((f) => familiesOf(f).includes(x.key)).length]));
 
+  // Fondo de "Vidrio": la foto de ambiente de un perfume de esta familia
+  const withBg = list.find((f) => f.bgImage);
   return (
     <section className="mx-auto max-w-6xl px-4 pb-10 pt-6">
+      <AmbientImage src={withBg?.bgImage} fallback={list[0]?.image} />
       <Link href="/#catalogo" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-sand">
         <ArrowLeft className="size-3.5" /> Catálogo
       </Link>

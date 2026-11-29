@@ -22,7 +22,7 @@ export function ScrollReveal() {
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     );
     const watch = () => {
-      document.querySelectorAll<HTMLElement>('.aurora-card:not(.is-in):not([data-reveal-watch])').forEach((el, i) => {
+      document.querySelectorAll<HTMLElement>(':is(.aurora-card, .kpi-card, .family-tile):not(.is-in):not([data-reveal-watch])').forEach((el, i) => {
         el.dataset.revealWatch = '1';
         el.style.setProperty('--reveal-delay', `${(i % 3) * 90}ms`);
         io.observe(el);

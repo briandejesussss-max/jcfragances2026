@@ -59,7 +59,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
   }, [i, auto, list.length]);
 
   // "Vidrio": el fondo de la página es la foto de ambiente del perfume que se está mostrando
-  useAmbient(list.length ? list[i % list.length].bgImage : undefined);
+  useAmbient(list.length ? list[i % list.length].bgImage : undefined, list.length ? list[i % list.length].image : undefined);
 
   if (!list.length) return null;
   const idx = i % list.length;

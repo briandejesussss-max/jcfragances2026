@@ -1,10 +1,10 @@
 /**
- * Paletas de color de la tienda.
- * "Vidrio" es la predeterminada: paneles de vidrio sobre la foto de ambiente del perfume.
- * "Degradado" (aurora) es la que no pone atributo en <html>; las demás ponen html[data-palette].
+ * Diseño y colores de la tienda (se eligen en el botón de paleta y se recuerdan en el dispositivo).
+ * - Diseño: "Vidrio" (predeterminado: paneles de vidrio sobre la foto del perfume) o "Clásico" (el anterior).
+ *   Se marca en <html data-design="vidrio">.
+ * - Colores: funcionan en los dos diseños. "Degradado" no pone atributo; los demás ponen html[data-palette].
  */
 export const PALETTES = [
-  { key: 'vidrio', label: 'Vidrio', swatch: '#140e0a' },
   { key: 'aurora', label: 'Degradado', swatch: '#07060b' },
   { key: 'oled', label: 'OLED negro', swatch: '#000000' },
   { key: 'medianoche', label: 'Azul medianoche', swatch: '#0a1128' },
@@ -15,9 +15,30 @@ export const PALETTES = [
 
 export type PaletteKey = (typeof PALETTES)[number]['key'];
 
-export const DEFAULT_PALETTE: PaletteKey = 'vidrio';
+export const DESIGNS = [
+  { key: 'vidrio', label: 'Vidrio', hint: 'Paneles de vidrio sobre la foto del perfume' },
+  { key: 'clasico', label: 'Clásico', hint: 'El diseño anterior' },
+] as const;
+
+export type DesignKey = (typeof DESIGNS)[number]['key'];
+
+export const DEFAULT_DESIGN: DesignKey = 'vidrio';
 
 export const PALETTE_STORAGE_KEY = 'jf26_palette';
+export const DESIGN_STORAGE_KEY = 'jf26_design';
 
-/** Se ejecuta antes de pintar para aplicar la paleta guardada (o la predeterminada) sin parpadeo. */
-export const PALETTE_BOOT_SCRIPT = `try{var p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||'${DEFAULT_PALETTE}';if(p!=='aurora')document.documentElement.setAttribute('data-palette',p)}catch(e){document.documentElement.setAttribute('data-palette','${DEFAULT_PALETTE}')}`;
+/**
+ * Colores sólidos de cada paleta (los del diseño clásico). Con el diseño Vidrio los colores de la
+ * pantalla son translúcidos, así que la ficha descargable usa estos.
+ */
+export const PALETTE_SOLID: Record<PaletteKey, { bg: string; bg2: string; bark: string; cork: string; sand: string; cream: string; ember: string }> = {
+  aurora: { bg: '#07060b', bg2: '#100e18', bark: '#1a1726', cork: '#2e2942', sand: '#b9b3cf', cream: '#f4f2fb', ember: '#ff5ea8' },
+  oled: { bg: '#000000', bg2: '#0a0a0a', bark: '#121212', cork: '#2a2a2a', sand: '#b0b0b0', cream: '#f5f5f5', ember: '#ff6a1a' },
+  medianoche: { bg: '#0a1128', bg2: '#0e1733', bark: '#16213f', cork: '#2a3a63', sand: '#a9b6d6', cream: '#e8eefc', ember: '#6ea8ff' },
+  blanco: { bg: '#f6f4ef', bg2: '#efece5', bark: '#e9e5dc', cork: '#cfc9bc', sand: '#5c564b', cream: '#17140f', ember: '#c2410c' },
+  grafito: { bg: '#121316', bg2: '#181a1f', bark: '#202228', cork: '#33363f', sand: '#a6abb7', cream: '#eceef2', ember: '#e0a82e' },
+  cafe: { bg: '#100904', bg2: '#1a0f08', bark: '#382416', cork: '#40372e', sand: '#c8b8a2', cream: '#ffedd7', ember: '#dc5000' },
+};
+
+/** Se ejecuta antes de pintar para aplicar diseño y colores guardados sin parpadeo. */
+export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d==='vidrio')h.setAttribute('data-design','vidrio');if(p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;

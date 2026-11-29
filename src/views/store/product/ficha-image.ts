@@ -1,5 +1,6 @@
 'use client';
 
+import { PALETTE_SOLID, type PaletteKey } from '@/config/palettes';
 import { inspirationBrands, inspirationRefs, inspirationTitle, similarityOf } from '@/models/domain/inspiration';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { profileOf } from '@/models/domain/profile';
@@ -14,11 +15,10 @@ const CAFE = { bg: '#100904', bg2: '#1a0f08', bark: '#382416', cork: '#40372e', 
 type Palette = typeof CAFE;
 
 /** Lee la paleta que tiene puesta la página (OLED, medianoche, blanco, grafito o café). */
-/** Vidrio usa colores translúcidos en pantalla; en la imagen descargable se usan sus tonos sólidos. */
-const VIDRIO: Palette = { bg: '#140e0a', bg2: '#1f1712', bark: '#2b211a', cork: '#4a3c31', sand: '#d9cfc6', cream: '#ffffff', ember: '#ff8fc0' };
-
 function activePalette(): Palette {
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-palette') === 'vidrio') return VIDRIO;
+  // Diseño Vidrio: en pantalla los colores son translúcidos; la ficha usa los sólidos de la paleta elegida
+  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-design') === 'vidrio')
+    return PALETTE_SOLID[(document.documentElement.getAttribute('data-palette') as PaletteKey) || 'aurora'] ?? PALETTE_SOLID.aurora;
   try {
     const css = getComputedStyle(document.documentElement);
     const v = (name: string, fallback: string) => css.getPropertyValue(`--color-${name}`).trim() || fallback;
