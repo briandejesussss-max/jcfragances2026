@@ -63,6 +63,14 @@ html[data-palette='cafe'] {
   --color-walnut: #100904; --color-umber: #1a0f08; --color-bark: #382416; --color-cork: #40372e;
   --color-drift: #6c5f51; --color-sand: #c8b8a2; --color-cream: #ffedd7; --color-ember: #dc5000;
 }
+html[data-palette='sangre'] {
+  --color-walnut: #0f0405; --color-umber: #1a0709; --color-bark: #2c0b10; --color-cork: #4d1a20;
+  --color-drift: #8c5e63; --color-sand: #d9b8bc; --color-cream: #fdf0f1; --color-ember: #e3192f;
+}
+html[data-palette='naranja'] {
+  --color-walnut: #130a03; --color-umber: #1e1006; --color-bark: #331a0a; --color-cork: #56321b;
+  --color-drift: #9c7759; --color-sand: #e6c8ae; --color-cream: #fff4ea; --color-ember: #ff8a26;
+}
 
 @layer base {
   html {

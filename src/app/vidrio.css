@@ -768,3 +768,27 @@ html[data-design='vidrio'][data-palette='medianoche'] .ambient-shade {
 html[data-design='vidrio'][data-palette='cafe'] .ambient-shade {
   background: linear-gradient(180deg, rgb(26 14 6 / 0.3), rgb(26 14 6 / 0.48) 40%, rgb(26 14 6 / 0.72));
 }
+
+/* Rojo sangre y Naranja medio en el diseño Vidrio */
+html[data-design='vidrio'][data-palette='sangre'] {
+  --g-shade: 34 4 8;
+  --color-walnut: #0f0405;
+  --color-ember: #ff7d8c;
+  --g-fill: rgb(255 180 185 / 0.09);
+  --g-fill-strong: rgb(255 180 185 / 0.16);
+  --brand-gradient: linear-gradient(90deg, #8a0b17, #e3192f 55%, #ff6b7a);
+}
+html[data-design='vidrio'][data-palette='sangre'] .ambient-shade {
+  background: linear-gradient(180deg, rgb(34 4 8 / 0.32), rgb(34 4 8 / 0.5) 40%, rgb(34 4 8 / 0.75));
+}
+html[data-design='vidrio'][data-palette='naranja'] {
+  --g-shade: 34 16 3;
+  --color-walnut: #130a03;
+  --color-ember: #ff9a3c;
+  --g-fill: rgb(255 210 170 / 0.1);
+  --g-fill-strong: rgb(255 210 170 / 0.17);
+  --brand-gradient: linear-gradient(90deg, #e8731c, #ff9a3c 55%, #ffc27a);
+}
+html[data-design='vidrio'][data-palette='naranja'] .ambient-shade {
+  background: linear-gradient(180deg, rgb(34 16 3 / 0.3), rgb(34 16 3 / 0.48) 40%, rgb(34 16 3 / 0.74));
+}

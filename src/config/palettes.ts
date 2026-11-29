@@ -11,6 +11,8 @@ export const PALETTES = [
   { key: 'blanco', label: 'Blanco', swatch: '#f6f4ef' },
   { key: 'grafito', label: 'Grafito', swatch: '#121316' },
   { key: 'cafe', label: 'Café', swatch: '#382416' },
+  { key: 'sangre', label: 'Rojo sangre', swatch: '#8a0b17' },
+  { key: 'naranja', label: 'Naranja medio', swatch: '#e8731c' },
 ] as const;
 
 export type PaletteKey = (typeof PALETTES)[number]['key'];
@@ -38,6 +40,8 @@ export const PALETTE_SOLID: Record<PaletteKey, { bg: string; bg2: string; bark: 
   blanco: { bg: '#f6f4ef', bg2: '#efece5', bark: '#e9e5dc', cork: '#cfc9bc', sand: '#5c564b', cream: '#17140f', ember: '#c2410c' },
   grafito: { bg: '#121316', bg2: '#181a1f', bark: '#202228', cork: '#33363f', sand: '#a6abb7', cream: '#eceef2', ember: '#e0a82e' },
   cafe: { bg: '#100904', bg2: '#1a0f08', bark: '#382416', cork: '#40372e', sand: '#c8b8a2', cream: '#ffedd7', ember: '#dc5000' },
+  sangre: { bg: '#0f0405', bg2: '#1a0709', bark: '#2c0b10', cork: '#4d1a20', sand: '#d9b8bc', cream: '#fdf0f1', ember: '#e3192f' },
+  naranja: { bg: '#130a03', bg2: '#1e1006', bark: '#331a0a', cork: '#56321b', sand: '#e6c8ae', cream: '#fff4ea', ember: '#ff8a26' },
 };
 
 /** Se ejecuta antes de pintar para aplicar diseño y colores guardados sin parpadeo. */
