@@ -121,7 +121,7 @@ export function FragranceForm({ initial, config }: { initial: Fragrance | null; 
           previewClass="h-20"
           prepare={async (file) => ({ blob: await resizeImage(file, 1400, 'image/jpeg', 0.82), message: 'Foto de fondo lista ✓' })}
         />
-        <PyramidEditor value={f.pyramid ?? emptyPyramid()} onChange={(p) => set('pyramid', p)} fragranceId={uploadName} />
+        <PyramidEditor value={f.pyramid ?? emptyPyramid()} onChange={(p) => set('pyramid', p)} fragranceId={uploadName} notesText={f.notes ?? ''} />
         <Field label="Descripción / notas generales (opcional)" hint="Si lo dejas vacío, se usan las notas de la pirámide.">
           <Textarea value={f.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />
         </Field>
