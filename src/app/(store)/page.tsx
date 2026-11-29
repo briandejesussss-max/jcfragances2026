@@ -20,7 +20,7 @@ export const revalidate = 600;
 export default async function HomePage() {
   const { config, fragrances } = await getCatalog();
   const home = config.home;
-  const carousel = resolveCarousel(home, fragrances);
+  const { ids: carousel, newIds } = resolveCarousel(home, fragrances);
 
   // Fotos de Instagram con su perfume de referencia (si lo tienen)
   const byId = new Map(fragrances.map((f) => [f.id, f]));
@@ -33,7 +33,7 @@ export default async function HomePage() {
     <>
       {carousel.length ? (
         <>
-          <FeaturedCarousel ids={carousel} />
+          <FeaturedCarousel ids={carousel} newIds={newIds} />
           <GradientBand />
           <BuildDecant featuredId={carousel[0]} />
           <Occasions items={resolveOccasions(home, fragrances)} />

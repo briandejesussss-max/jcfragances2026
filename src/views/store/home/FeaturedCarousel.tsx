@@ -27,7 +27,7 @@ const notesOf = (text: string | undefined) =>
  * Pasa solo cada 4.5 s con barritas tipo historias, se desliza con el dedo y se pausa al tocarlo.
  * Con "reducir movimiento" no avanza solo.
  */
-export function FeaturedCarousel({ ids }: { ids: string[] }) {
+export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?: string[] }) {
   const { byId, sizes, price, addToCart } = useStore();
   const list = ids.map((id) => byId.get(id)).filter((f): f is NonNullable<typeof f> => !!f);
   const [i, setI] = useState(0);
@@ -103,7 +103,7 @@ export function FeaturedCarousel({ ids }: { ids: string[] }) {
       <div key={f.id} className={styles.slide} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
         <div className={`${styles.text} relative z-10 order-2 sm:order-1`}>
           <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
-            ✦ Destacado {idx + 1}/{list.length}
+            {newIds.includes(f.id) ? '✦ Nuevo en la tienda' : '✦ Destacado'} · {idx + 1}/{list.length}
           </p>
           <p className="mt-3 text-xs uppercase tracking-[0.14em] text-sand">{f.brand}</p>
           <h1 className="text-[clamp(2rem,9vw,3.6rem)] leading-[0.95]">{f.name}</h1>

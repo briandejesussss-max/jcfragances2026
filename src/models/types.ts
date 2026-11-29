@@ -186,6 +186,10 @@ export interface HomeConfig {
   capPct?: number;
   occasions?: HomeOccasion[];
   instagram?: InstagramPhoto[];
+  /** Los perfumes recién agregados entran solos al principio del carrusel (por defecto sí). */
+  autoNew?: boolean;
+  /** Cuántos días se considera "nuevo" un perfume (por defecto 30). */
+  newDays?: number;
 }
 
 export type OrderStatus =

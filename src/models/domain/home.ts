@@ -4,6 +4,10 @@ import type { FragranceSummary, HomeConfig, HomeOccasion, InstagramPhoto } from 
 /** Portada: valores predeterminados y reglas. */
 
 export const MAX_CAROUSEL = 6;
+/** Perfumes nuevos que entran solos al carrusel (los más recientes primero). */
+export const MAX_AUTO_NEW = 3;
+export const DEFAULT_NEW_DAYS = 30;
+const DAY_MS = 86_400_000;
 export const MAX_INSTAGRAM = 12;
 export const CAPTION_MAX = 80;
 
@@ -34,13 +38,31 @@ export function resolveOccasions(home: HomeConfig | undefined, fragrances: Fragr
   }).filter((x): x is { title: string; fragrance: FragranceSummary } => !!x);
 }
 
-/** Perfumes del carrusel: los elegidos en el panel o, si no hay, el anterior "perfume de portada" y los más nuevos. */
-export function resolveCarousel(home: HomeConfig | undefined, fragrances: FragranceSummary[]): string[] {
+/**
+ * Perfumes recién agregados (según su fecha de alta), del más nuevo al más viejo.
+ * Solo los que tienen foto y no están en "próximamente".
+ */
+export function newArrivals(home: HomeConfig | undefined, fragrances: FragranceSummary[], now: number): string[] {
+  if (home?.autoNew === false) return [];
+  const days = Number(home?.newDays) > 0 ? Number(home?.newDays) : DEFAULT_NEW_DAYS;
+  return fragrances
+    .filter((f) => f.image && !f.comingSoon && createdTimestamp(f.id) > 0 && now - createdTimestamp(f.id) <= days * DAY_MS)
+    .sort((a, b) => createdTimestamp(b.id) - createdTimestamp(a.id))
+    .slice(0, MAX_AUTO_NEW)
+    .map((f) => f.id);
+}
+
+/**
+ * Perfumes del carrusel: primero los recién agregados (solos), luego los elegidos en el panel.
+ * Si no hay ninguno de los dos, el anterior "perfume de portada" y los más nuevos del catálogo.
+ */
+export function resolveCarousel(home: HomeConfig | undefined, fragrances: FragranceSummary[], now = Date.now()): { ids: string[]; newIds: string[] } {
   const ok = new Map(fragrances.filter((f) => f.image && !f.comingSoon).map((f) => [f.id, f]));
+  const newIds = newArrivals(home, fragrances, now);
   const chosen = (home?.carouselIds ?? []).filter((id) => ok.has(id));
-  if (chosen.length) return chosen.slice(0, MAX_CAROUSEL);
+  if (newIds.length || chosen.length) return { ids: [...new Set([...newIds, ...chosen])].slice(0, MAX_CAROUSEL + MAX_AUTO_NEW), newIds };
   const newest = [...ok.values()].sort((a, b) => createdTimestamp(b.id) - createdTimestamp(a.id)).map((f) => f.id);
-  return [...new Set([home?.featuredId, ...newest].filter((id): id is string => !!id && ok.has(id)))].slice(0, 5);
+  return { ids: [...new Set([home?.featuredId, ...newest].filter((id): id is string => !!id && ok.has(id)))].slice(0, 5), newIds: [] };
 }
 
 /** Limpia lo que llega del panel. */
@@ -62,5 +84,6 @@ export function sanitizeHome(input: HomeConfig | undefined, validIds: Set<string
     .filter((p) => /^https:\/\//i.test(p.image))
     .slice(0, MAX_INSTAGRAM);
   const carouselIds = [...new Set((input?.carouselIds ?? []).filter((id) => validIds.has(id)))].slice(0, MAX_CAROUSEL);
-  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram };
+  const newDays = Math.min(365, Math.max(1, Math.round(Number(input?.newDays) || DEFAULT_NEW_DAYS)));
+  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays };
 }

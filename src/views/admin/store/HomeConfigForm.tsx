@@ -4,11 +4,11 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { saveHomeConfigAction } from '@/controllers/home-config.controller';
-import { CAPTION_MAX, DEFAULT_OCCASIONS, MAX_CAROUSEL, MAX_INSTAGRAM } from '@/models/domain/home';
+import { CAPTION_MAX, DEFAULT_NEW_DAYS, DEFAULT_OCCASIONS, MAX_AUTO_NEW, MAX_CAROUSEL, MAX_INSTAGRAM, newArrivals } from '@/models/domain/home';
 import type { FragranceSummary, HomeConfig, InstagramPhoto } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
 import { Button } from '@/views/shared/Button';
-import { Field, Input, Label, Select } from '@/views/shared/Field';
+import { Checkbox, Field, Input, Label, Select } from '@/views/shared/Field';
 import { SmartImage } from '@/views/shared/SmartImage';
 import { useToast } from '@/views/shared/Toast';
 import { ImageUploadField } from '../shared/ImageUploadField';
@@ -25,6 +25,11 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
   const [carousel, setCarousel] = useState<string[]>(home?.carouselIds?.length ? home.carouselIds : home?.featuredId ? [home.featuredId] : []);
   const [occasions, setOccasions] = useState(DEFAULT_OCCASIONS.map((d, i) => ({ title: home?.occasions?.[i]?.title ?? d.title, fragranceId: home?.occasions?.[i]?.fragranceId ?? '' })));
   const [photos, setPhotos] = useState<InstagramPhoto[]>(home?.instagram ?? []);
+  const [autoNew, setAutoNew] = useState(home?.autoNew !== false);
+  const [newDays, setNewDays] = useState(String(home?.newDays ?? DEFAULT_NEW_DAYS));
+  // Vista previa: los que hoy entran solos (se calcula con la fecha de alta de cada perfume)
+  const [now] = useState(() => Date.now());
+  const autoIds = newArrivals({ autoNew, newDays: Number(newDays) }, fragrances, now);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const byId = new Map(withImg.map((f) => [f.id, f]));
@@ -53,6 +58,8 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
     start(async () => {
       const res = await saveHomeConfigAction({
         carouselIds: carousel.filter(Boolean),
+        autoNew,
+        newDays: Number(newDays) || DEFAULT_NEW_DAYS,
         occasions: occasions.map((o) => ({ title: o.title, fragranceId: o.fragranceId || undefined })),
         instagram: photos.filter((p) => p.image),
       });
@@ -75,6 +82,21 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
           <div>
             <Label>Perfumes del carrusel (hasta {MAX_CAROUSEL})</Label>
             <p className="text-[11px] text-drift">Es lo primero que ven tus clientes: pasan solos cada pocos segundos, en este orden. Si dejas la lista vacía, se muestran los más nuevos del catálogo.</p>
+          </div>
+          <div className="space-y-2 rounded-2xl border border-ember/30 bg-walnut/40 p-3">
+            <Checkbox label="Poner solos los perfumes nuevos al principio" checked={autoNew} onChange={(e) => setAutoNew(e.target.checked)} />
+            {autoNew && (
+              <>
+                <label className="flex flex-wrap items-center gap-2 text-xs text-sand">
+                  Cuenta como nuevo durante
+                  <Input type="number" inputMode="numeric" min={1} max={365} value={newDays} onChange={(e) => setNewDays(e.target.value)} className="w-20 py-1" aria-label="Días que un perfume cuenta como nuevo" />
+                  días después de agregarlo (máximo {MAX_AUTO_NEW} a la vez, el más nuevo primero)
+                </label>
+                <p className="text-[11px] text-drift">
+                  {autoIds.length ? `Hoy entran solos: ${autoIds.map((id) => byId.get(id)?.name ?? '').filter(Boolean).join(', ')}` : 'Hoy no hay perfumes nuevos en ese periodo; se muestran solo los que elijas abajo.'}
+                </p>
+              </>
+            )}
           </div>
           {carousel.map((id, i) => {
             const f = byId.get(id);
