@@ -192,6 +192,8 @@ export interface HomeConfig {
   autoNew?: boolean;
   /** Cuántos días se considera "nuevo" un perfume (por defecto 30). */
   newDays?: number;
+  /** Tope total de perfumes en el carrusel (nuevos + elegidos). Por defecto 6. */
+  carouselMax?: number;
 }
 
 export type OrderStatus =
