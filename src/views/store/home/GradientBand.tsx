@@ -11,7 +11,7 @@ const ITEMS = [
 export function GradientBand() {
   return (
     <div className={`${styles.bandWrap} band-wrap`} aria-hidden='true'>
-      <div className={styles.band}>
+      <div className={`${styles.band} glass-band`}>
         <div className={styles.bandTrack}>
           {[...ITEMS, ...ITEMS, ...ITEMS, ...ITEMS].map((t, i) => (
             <span key={i} className='px-5'>

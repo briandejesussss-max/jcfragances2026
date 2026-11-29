@@ -792,3 +792,79 @@ html[data-design='vidrio'][data-palette='naranja'] {
 html[data-design='vidrio'][data-palette='naranja'] .ambient-shade {
   background: linear-gradient(180deg, rgb(34 16 3 / 0.3), rgb(34 16 3 / 0.48) 40%, rgb(34 16 3 / 0.74));
 }
+
+/* ======================================================================
+ * Ajustes de diseño (ronda 2)
+ * ====================================================================== */
+
+/* 1) Sin píldoras arriba: la barra lateral lleva todas las secciones */
+html[data-design='vidrio'] .glass-pills {
+  display: none !important;
+}
+
+/* 2) La franja inclinada se vuelve una cinta de vidrio delgada y recta */
+html[data-design='vidrio'] .glass-band {
+  margin: 0;
+  padding: 0.55rem 0;
+  transform: none;
+  background: var(--g-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-block: 1px solid var(--g-line);
+  color: var(--g-ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+html[data-design='vidrio'] .band-wrap {
+  padding: 0.5rem 0;
+}
+
+/* 3) Tarjetas de catálogo más limpias: sin etiquetas ni lista de notas (todo eso sigue en la ficha) */
+html[data-design='vidrio'] .store-root .aurora-card :is(.card-badges, .card-notes) {
+  display: none;
+}
+
+/* 4) Textos chicos más legibles sobre el vidrio */
+html[data-design='vidrio'] .store-root :is(.text-\[11px\], .text-\[10px\]) {
+  font-size: 12px;
+}
+html[data-design='vidrio'] {
+  --color-ember: #ffa9cf;
+}
+html[data-design='vidrio'] .store-root .text-ember {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+
+/* 5) Portada: el fondo queda como luz (el frasco ya está en la tarjeta) */
+html[data-design='vidrio'] .ambient-soft {
+  filter: blur(22px) saturate(1.25) brightness(0.95);
+  transform: scale(1.15);
+}
+
+/* 6) Inicio reacomodado: familias y "para cada momento" juntas, catálogo más arriba */
+html[data-design='vidrio'] .home-flow {
+  display: flex;
+  flex-direction: column;
+}
+html[data-design='vidrio'] .home-flow > .hf-greeting { order: 1; }
+html[data-design='vidrio'] .home-flow > .hf-hero { order: 2; }
+html[data-design='vidrio'] .home-flow > .hf-families { order: 3; }
+html[data-design='vidrio'] .home-flow > .hf-occasions { order: 4; }
+html[data-design='vidrio'] .home-flow > .hf-band { order: 5; }
+html[data-design='vidrio'] .home-flow > .hf-catalog { order: 6; }
+html[data-design='vidrio'] .home-flow > .hf-build { order: 7; }
+html[data-design='vidrio'] .home-flow > .hf-recent { order: 8; }
+html[data-design='vidrio'] .home-flow > .hf-curated { order: 9; }
+html[data-design='vidrio'] .home-flow > .hf-brands { order: 10; }
+html[data-design='vidrio'] .home-flow > .hf-instagram { order: 11; }
+
+/* 7) Celular: vidrio menos pesado para que el scroll sea fluido en equipos económicos */
+@media (max-width: 767px) {
+  html[data-design='vidrio'] {
+    --glass-blur: blur(14px) saturate(135%);
+  }
+  html[data-design='vidrio'] .ambient-img:not(.ambient-abstract) {
+    animation: none;
+  }
+}

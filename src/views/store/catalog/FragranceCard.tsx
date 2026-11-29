@@ -31,7 +31,7 @@ export function FragranceCard({ fragrance: f, priority = false }: { fragrance: F
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={cn(styles.bottle, 'object-contain p-4')}
           />
-          <span className="absolute left-2.5 right-12 top-2.5 flex min-w-0 flex-wrap gap-1">
+          <span className="card-badges absolute left-2.5 right-12 top-2.5 flex min-w-0 flex-wrap gap-1">
             {f.comingSoon && <Badge strong>⏳ Próximamente</Badge>}
             <Badge>{f.concentration || 'EDP'}</Badge>
             {f.gender && <Badge>{f.gender}</Badge>}
@@ -64,7 +64,7 @@ export function FragranceCard({ fragrance: f, priority = false }: { fragrance: F
               <Sparkles className="size-3 shrink-0" /> <span className="truncate">Inspirado en {inspirationTitle(f.inspiration, ' ')}</span>
             </p>
           )}
-          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-sand">
+          <p className="card-notes mt-1 line-clamp-2 text-[11px] leading-relaxed text-sand">
             <span className="text-drift">Notas:</span> {f.notes || 'Toca para abrir la pirámide y radiografía olfativa.'}
           </p>
         </Link>
