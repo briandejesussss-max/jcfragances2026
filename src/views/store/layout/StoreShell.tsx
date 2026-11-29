@@ -11,6 +11,7 @@ import { resolveCarousel } from '@/models/domain/home';
 import { AmbientProvider } from '../state/Ambient';
 import { GlassDock } from './GlassDock';
 import { IntroSplash } from './IntroSplash';
+import { LoginCelebration } from './LoginCelebration';
 import { MobileTabBar } from './MobileTabBar';
 import { PromoBar } from './PromoBar';
 import { SideMenu } from './SideMenu';
@@ -28,6 +29,7 @@ export function StoreShell({ data, children }: { data: CatalogData; children: Re
       <AmbientProvider defaultSrc={ambient}>
       <div className="store-root">
       <IntroSplash />
+      <LoginCelebration />
       <GlassDock />
       <CatalogFilterProvider>
         <Analytics />

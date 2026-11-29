@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { markJustLoggedIn } from '@/lib/auth/login-celebration';
 import { getSessionUser, requireCustomerAction } from '@/lib/auth/session';
 import { siteUrl } from '@/lib/services/email';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -68,8 +69,9 @@ export async function passwordLoginAction(_prev: FormState, fd: FormData): Promi
   const password = String(fd.get('password') ?? '');
   if (!isEmail(email) || !password) return { error: 'Escribe tu correo y contraseña' };
   const db = await createSupabaseServerClient();
-  const { error } = await db.auth.signInWithPassword({ email, password });
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
   if (error) return { error: authMessage(error.message) };
+  await markJustLoggedIn(data.user);
   redirect(safeNext(str(fd, 'next')));
 }
 
