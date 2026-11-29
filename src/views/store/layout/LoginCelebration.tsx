@@ -1,24 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Heart, Mail, Package } from 'lucide-react';
+import { Check, Heart, KeyRound, Mail, Package } from 'lucide-react';
 import styles from './LoginCelebration.module.css';
 
 const COOKIE = 'jf26_login';
 
-function readAndClear(): { n: string; e: string } | null {
+function readAndClear(): { n: string; e: string; m: string } | null {
   try {
     const raw = document.cookie.split('; ').find((c) => c.startsWith(`${COOKIE}=`));
     if (!raw) return null;
     document.cookie = `${COOKIE}=; path=/; max-age=0; samesite=lax`;
     const v = JSON.parse(decodeURIComponent(raw.slice(COOKIE.length + 1)));
-    return { n: String(v.n ?? ''), e: String(v.e ?? '') };
+    return { n: String(v.n ?? ''), e: String(v.e ?? ''), m: String(v.m ?? 'p') };
   } catch {
     return null;
   }
 }
 
-/** Fases: 0 cuadros llenándose · 1 se acomodan y se unen · 2 palomita · 3 bienvenida */
+/** Fases: 0 se escribe la contraseña · 1 los puntos se juntan y el candado se abre · 2 palomita · 3 bienvenida */
 type Phase = 0 | 1 | 2 | 3;
 
 /**
@@ -27,7 +27,7 @@ type Phase = 0 | 1 | 2 | 3;
  * palomita verde— y da la bienvenida con su nombre. Se ve una vez por inicio de sesión.
  */
 export function LoginCelebration() {
-  const [who, setWho] = useState<{ n: string; e: string } | null>(null);
+  const [who, setWho] = useState<{ n: string; e: string; m: string } | null>(null);
   const [phase, setPhase] = useState<Phase>(0);
 
   useEffect(() => {
@@ -64,20 +64,23 @@ export function LoginCelebration() {
         {/* Verificando */}
         <div className={styles.verify} aria-hidden={phase === 3}>
           <span className={styles.lock}>
-            <Mail className="size-5" />
+            <KeyRound className="size-5" />
           </span>
-          <p className={styles.title}>{phase < 2 ? 'Verificando tu acceso…' : '¡Listo!'}</p>
+          <p className={styles.title}>{phase >= 2 ? '¡Acceso concedido!' : who.m === 'g' ? 'Conectando con Google…' : who.m === 'l' ? 'Abriendo tu enlace…' : 'Verificando tu contraseña…'}</p>
           <p className={styles.sub}>{who.e || 'Tu cuenta'}</p>
 
-          <div className={styles.tiles}>
-            <svg className={styles.lines} viewBox="0 0 100 100" aria-hidden="true">
-              <path d="M25 25 L75 75 M75 25 L25 75" />
-            </svg>
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className={styles.tile} style={{ ['--i' as string]: i }}>
-                <i />
-              </span>
-            ))}
+          {/* Campo de contraseña: los puntos se escriben, se juntan al centro y aparece el candado que se abre */}
+          <div className={styles.stage}>
+            <span className={styles.field}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <i key={i} className={styles.dot} style={{ ['--i' as string]: i }} />
+              ))}
+              <svg className={styles.padlock} viewBox="0 0 24 24" aria-hidden="true">
+                <path className={styles.shackle} d="M8 11V8a4 4 0 0 1 8 0v3" />
+                <rect x="5" y="11" width="14" height="10" rx="2.5" />
+                <circle cx="12" cy="16" r="1.4" className={styles.keyhole} />
+              </svg>
+            </span>
             <span className={styles.check}>
               <Check className="size-8" strokeWidth={3} />
             </span>

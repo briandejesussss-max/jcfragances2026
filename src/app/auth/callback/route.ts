@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   // Entró con Google o con enlace: la tienda muestra la animación de verificación
   if (ok && type !== 'recovery') {
     const { data } = await db.auth.getUser();
-    if (data.user) res.cookies.set(LOGIN_COOKIE, loginCelebrationValue(data.user), { path: '/', maxAge: 120, sameSite: 'lax' });
+    if (data.user) res.cookies.set(LOGIN_COOKIE, loginCelebrationValue(data.user, data.user.app_metadata?.provider === 'google' ? 'g' : 'l'), { path: '/', maxAge: 120, sameSite: 'lax' });
   }
   return res;
 }

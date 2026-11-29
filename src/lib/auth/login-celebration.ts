@@ -16,14 +16,17 @@ const mask = (email: string) => {
   return `${u.slice(0, 2)}${'•'.repeat(Math.max(1, Math.min(4, u.length - 2)))}@${d}`;
 };
 
-export function loginCelebrationValue(user: Pick<User, 'email' | 'user_metadata'> | null | undefined): string {
+/** Cómo entró: p = contraseña, g = Google, l = enlace por correo */
+export type LoginMethod = 'p' | 'g' | 'l';
+
+export function loginCelebrationValue(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p'): string {
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const full = String(meta.name ?? meta.full_name ?? '').trim();
   const name = (full.split(/\s+/)[0] || (user?.email ?? '').split('@')[0] || '').slice(0, 24);
-  return JSON.stringify({ n: name, e: mask(user?.email ?? '') });
+  return JSON.stringify({ n: name, e: mask(user?.email ?? ''), m: method });
 }
 
-export async function markJustLoggedIn(user: Pick<User, 'email' | 'user_metadata'> | null | undefined) {
+export async function markJustLoggedIn(user: Pick<User, 'email' | 'user_metadata'> | null | undefined, method: LoginMethod = 'p') {
   const jar = await cookies();
-  jar.set(LOGIN_COOKIE, loginCelebrationValue(user), { path: '/', maxAge: 120, sameSite: 'lax' });
+  jar.set(LOGIN_COOKIE, loginCelebrationValue(user, method), { path: '/', maxAge: 120, sameSite: 'lax' });
 }
