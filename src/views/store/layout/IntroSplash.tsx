@@ -5,7 +5,7 @@ import { SmartImage } from '@/views/shared/SmartImage';
 import { useStore } from '../state/StoreProvider';
 
 /** Se ejecuta antes de pintar: si ya se vio en esta visita (o se pidió reducir movimiento), la entrada no aparece. */
-const SKIP_SCRIPT = `try{if(sessionStorage.getItem('jf26_intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-skip');else sessionStorage.setItem('jf26_intro','1')}catch(e){document.documentElement.classList.add('intro-skip')}`;
+const SKIP_SCRIPT = `try{var s=!!sessionStorage.getItem('jf26_intro')||matchMedia('(prefers-reduced-motion: reduce)').matches;window.__jfIntroSkip=s;if(s)document.documentElement.classList.add('intro-skip');else sessionStorage.setItem('jf26_intro','1')}catch(e){window.__jfIntroSkip=true;document.documentElement.classList.add('intro-skip')}`;
 
 const DURATION = 1900;
 
