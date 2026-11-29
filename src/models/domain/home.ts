@@ -6,6 +6,11 @@ import type { FragranceSummary, HomeConfig, HomeOccasion, InstagramPhoto } from 
 export const MAX_CAROUSEL = 6;
 /** Perfumes nuevos que entran solos al carrusel (los más recientes primero). */
 export const MAX_AUTO_NEW = 3;
+/** Tope total del carrusel: por defecto, mínimo y máximo que se puede elegir en el panel. */
+export const DEFAULT_CAROUSEL_MAX = 6;
+export const CAROUSEL_MAX_RANGE = [3, 10] as const;
+export const carouselMaxOf = (home: HomeConfig | undefined) =>
+  Math.min(CAROUSEL_MAX_RANGE[1], Math.max(CAROUSEL_MAX_RANGE[0], Math.round(Number(home?.carouselMax) || DEFAULT_CAROUSEL_MAX)));
 export const DEFAULT_NEW_DAYS = 30;
 const DAY_MS = 86_400_000;
 export const MAX_INSTAGRAM = 12;
@@ -48,7 +53,7 @@ export function newArrivals(home: HomeConfig | undefined, fragrances: FragranceS
   return fragrances
     .filter((f) => f.image && !f.comingSoon && createdTimestamp(f.id) > 0 && now - createdTimestamp(f.id) <= days * DAY_MS)
     .sort((a, b) => createdTimestamp(b.id) - createdTimestamp(a.id))
-    .slice(0, MAX_AUTO_NEW)
+    .slice(0, Math.min(MAX_AUTO_NEW, carouselMaxOf(home)))
     .map((f) => f.id);
 }
 
@@ -60,9 +65,10 @@ export function resolveCarousel(home: HomeConfig | undefined, fragrances: Fragra
   const ok = new Map(fragrances.filter((f) => f.image && !f.comingSoon).map((f) => [f.id, f]));
   const newIds = newArrivals(home, fragrances, now);
   const chosen = (home?.carouselIds ?? []).filter((id) => ok.has(id));
-  if (newIds.length || chosen.length) return { ids: [...new Set([...newIds, ...chosen])].slice(0, MAX_CAROUSEL + MAX_AUTO_NEW), newIds };
+  // Los nuevos van primero y empujan fuera a los últimos elegidos: nunca pasa del tope
+  if (newIds.length || chosen.length) return { ids: [...new Set([...newIds, ...chosen])].slice(0, carouselMaxOf(home)), newIds };
   const newest = [...ok.values()].sort((a, b) => createdTimestamp(b.id) - createdTimestamp(a.id)).map((f) => f.id);
-  return { ids: [...new Set([home?.featuredId, ...newest].filter((id): id is string => !!id && ok.has(id)))].slice(0, 5), newIds: [] };
+  return { ids: [...new Set([home?.featuredId, ...newest].filter((id): id is string => !!id && ok.has(id)))].slice(0, Math.min(5, carouselMaxOf(home))), newIds: [] };
 }
 
 /** Limpia lo que llega del panel. */
@@ -85,5 +91,5 @@ export function sanitizeHome(input: HomeConfig | undefined, validIds: Set<string
     .slice(0, MAX_INSTAGRAM);
   const carouselIds = [...new Set((input?.carouselIds ?? []).filter((id) => validIds.has(id)))].slice(0, MAX_CAROUSEL);
   const newDays = Math.min(365, Math.max(1, Math.round(Number(input?.newDays) || DEFAULT_NEW_DAYS)));
-  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays };
+  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays, carouselMax: carouselMaxOf(input) };
 }

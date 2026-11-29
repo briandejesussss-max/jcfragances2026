@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { saveHomeConfigAction } from '@/controllers/home-config.controller';
-import { CAPTION_MAX, DEFAULT_NEW_DAYS, DEFAULT_OCCASIONS, MAX_AUTO_NEW, MAX_CAROUSEL, MAX_INSTAGRAM, newArrivals } from '@/models/domain/home';
+import { CAPTION_MAX, CAROUSEL_MAX_RANGE, carouselMaxOf, DEFAULT_CAROUSEL_MAX, DEFAULT_NEW_DAYS, DEFAULT_OCCASIONS, MAX_AUTO_NEW, MAX_CAROUSEL, MAX_INSTAGRAM, newArrivals } from '@/models/domain/home';
 import type { FragranceSummary, HomeConfig, InstagramPhoto } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
 import { Button } from '@/views/shared/Button';
@@ -27,6 +27,7 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
   const [photos, setPhotos] = useState<InstagramPhoto[]>(home?.instagram ?? []);
   const [autoNew, setAutoNew] = useState(home?.autoNew !== false);
   const [newDays, setNewDays] = useState(String(home?.newDays ?? DEFAULT_NEW_DAYS));
+  const [carouselMax, setCarouselMax] = useState(String(carouselMaxOf(home)));
   // Vista previa: los que hoy entran solos (se calcula con la fecha de alta de cada perfume)
   const [now] = useState(() => Date.now());
   const autoIds = newArrivals({ autoNew, newDays: Number(newDays) }, fragrances, now);
@@ -60,6 +61,7 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
         carouselIds: carousel.filter(Boolean),
         autoNew,
         newDays: Number(newDays) || DEFAULT_NEW_DAYS,
+        carouselMax: Number(carouselMax) || DEFAULT_CAROUSEL_MAX,
         occasions: occasions.map((o) => ({ title: o.title, fragranceId: o.fragranceId || undefined })),
         instagram: photos.filter((p) => p.image),
       });
@@ -83,6 +85,22 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
             <Label>Perfumes del carrusel (hasta {MAX_CAROUSEL})</Label>
             <p className="text-[11px] text-drift">Es lo primero que ven tus clientes: pasan solos cada pocos segundos, en este orden. Si dejas la lista vacía, se muestran los más nuevos del catálogo.</p>
           </div>
+          <label className="flex flex-wrap items-center gap-2 text-xs text-sand">
+            Máximo de perfumes en el carrusel
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={CAROUSEL_MAX_RANGE[0]}
+              max={CAROUSEL_MAX_RANGE[1]}
+              value={carouselMax}
+              onChange={(e) => setCarouselMax(e.target.value)}
+              className="w-20 py-1"
+              aria-label="Máximo de perfumes en el carrusel"
+            />
+            <span className="text-drift">
+              (de {CAROUSEL_MAX_RANGE[0]} a {CAROUSEL_MAX_RANGE[1]}). Los nuevos entran primero y sacan a los últimos de tu lista.
+            </span>
+          </label>
           <div className="space-y-2 rounded-2xl border border-ember/30 bg-walnut/40 p-3">
             <Checkbox label="Poner solos los perfumes nuevos al principio" checked={autoNew} onChange={(e) => setAutoNew(e.target.checked)} />
             {autoNew && (
