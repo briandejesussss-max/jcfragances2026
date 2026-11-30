@@ -23,7 +23,8 @@ function TabIcon({ icon: Icon }: { icon: LucideIcon }) {
   return pending ? <LoaderCircle className="size-3.5 animate-spin" aria-label="Cargando" /> : <Icon className="size-3.5" />;
 }
 
-export function AdminNav() {
+/** `badges`: pendientes por sección (reseñas por aprobar, pedidos por cobrar). */
+export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
   const pathname = usePathname();
   return (
     <nav className="flex gap-1 overflow-x-auto pb-1" aria-label="Secciones del panel">
@@ -40,6 +41,14 @@ export function AdminNav() {
             )}
           >
             <TabIcon icon={icon} /> {label}
+            {badges[href] ? (
+              <span
+                className="ml-0.5 grid min-w-[18px] place-items-center rounded-full bg-[#ff3b5c] px-1 text-[10px] font-semibold leading-[18px] tracking-normal text-white"
+                aria-label={`${badges[href]} pendientes`}
+              >
+                {badges[href] > 99 ? '99+' : badges[href]}
+              </span>
+            ) : null}
           </Link>
         );
       })}

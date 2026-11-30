@@ -6,7 +6,7 @@ import { ToastProvider } from '@/views/shared/Toast';
 import { AdminNav } from './AdminNav';
 
 /** Marco del panel: encabezado, navegación por secciones y cierre de sesión. */
-export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
+export function AdminShell({ email, badges, children }: { email: string; badges?: Record<string, number>; children: React.ReactNode }) {
   return (
     <ToastProvider>
       <header className="sticky top-0 z-30 border-b border-dashed border-cork bg-walnut/90 backdrop-blur">
@@ -28,7 +28,7 @@ export function AdminShell({ email, children }: { email: string; children: React
               </form>
             </div>
           </div>
-          <AdminNav />
+          <AdminNav badges={badges} />
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>

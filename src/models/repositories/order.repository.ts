@@ -75,3 +75,10 @@ export async function getOrderOfUser(db: SupabaseClient, userId: string, number:
   if (error) throw new Error(`No se pudo leer el pedido: ${error.message}`);
   return data ? toOrder(data) : null;
 }
+
+/** Pedidos que esperan el pago (para el numerito del panel). */
+export async function countUnpaidOrders(db: SupabaseClient): Promise<number> {
+  const { count, error } = await db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pendiente_pago');
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
