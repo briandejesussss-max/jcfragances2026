@@ -476,7 +476,9 @@ html[data-design='vidrio'] .not-vidrio {
     scrollbar-width: none;
   }
   .family-tile {
-    flex: 0 0 min(62%, 240px);
+    /* Tamaño fijo en celular y tablet */
+    flex: 0 0 220px;
+    width: 220px;
     scroll-snap-align: start;
   }
 }
@@ -491,9 +493,7 @@ html[data-design='vidrio'] .not-vidrio {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge), var(--glass-shadow);
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 .family-tile strong {
   margin: 10px 6px 0;
@@ -503,8 +503,8 @@ html[data-design='vidrio'] .not-vidrio {
   margin: 0 6px;
 }
 @media (hover: hover) and (pointer: fine) {
+  /* Al pasar el mouse solo se ilumina: no se mueve ni cambia de tamaño */
   .family-tile:hover {
-    transform: translateY(-5px);
     background: var(--g-fill-strong);
   }
 }
@@ -666,11 +666,11 @@ html[data-design='vidrio'] .family-tile {
 @media (prefers-reduced-motion: no-preference) {
   /* Tarjetas que aparecen deslizándose al bajar (ScrollReveal) */
   html.reveal-on[data-design='vidrio'] .aurora-card:not(.is-in),
-  html.reveal-on[data-design='vidrio'] :is(.kpi-card, .family-tile):not(.is-in) {
+  html.reveal-on[data-design='vidrio'] .kpi-card:not(.is-in) {
     opacity: 0;
     transform: translateY(28px) scale(0.97);
   }
-  html.reveal-on[data-design='vidrio'] :is(.aurora-card, .kpi-card, .family-tile) {
+  html.reveal-on[data-design='vidrio'] :is(.aurora-card, .kpi-card) {
     transition:
       transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.6s ease,
