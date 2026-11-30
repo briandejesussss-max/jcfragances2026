@@ -64,11 +64,9 @@
   z-index: 70;
   inset: auto 0 0 0;
   color: var(--color-cream);
-  /* Vidrio esmerilado pero opaco: el texto se lee sobre cualquier fondo */
-  background: color-mix(in srgb, var(--color-walnut) 93%, transparent);
-  backdrop-filter: blur(28px) saturate(150%);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  border: 1px solid color-mix(in srgb, var(--color-cream) 14%, transparent);
+  /* Fondo sólido (nada transparente), con el color base de la paleta elegida */
+  background: var(--color-walnut);
+  border: 1px solid color-mix(in srgb, var(--color-cream) 16%, var(--color-walnut));
   height: min(78dvh, 640px);
   display: flex;
   flex-direction: column;
@@ -146,8 +144,8 @@
 }
 .bot {
   color: var(--color-cream);
-  background: color-mix(in srgb, var(--color-cream) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-cream) 10%, transparent);
+  background: color-mix(in srgb, var(--color-cream) 8%, var(--color-walnut));
+  border: 1px solid color-mix(in srgb, var(--color-cream) 14%, var(--color-walnut));
   border-bottom-left-radius: 6px;
 }
 .error {
@@ -157,8 +155,8 @@
   width: min(100%, 320px);
   padding: 0.7rem;
   border-radius: 18px;
-  background: var(--color-bark);
-  border: 1px solid var(--color-cork);
+  background: color-mix(in srgb, var(--color-cream) 6%, var(--color-walnut));
+  border: 1px solid color-mix(in srgb, var(--color-cream) 14%, var(--color-walnut));
 }
 
 .typing {
@@ -202,8 +200,8 @@
   border-radius: 18px;
   font-size: 16px; /* evita el zoom del iPhone al escribir */
   color: var(--color-cream);
-  background: var(--color-bark);
-  border: 1px solid var(--color-cork);
+  background: color-mix(in srgb, var(--color-cream) 8%, var(--color-walnut));
+  border: 1px solid color-mix(in srgb, var(--color-cream) 16%, var(--color-walnut));
   line-height: 1.35;
   field-sizing: content;
 }
