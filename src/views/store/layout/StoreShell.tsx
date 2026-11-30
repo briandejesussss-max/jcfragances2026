@@ -9,7 +9,6 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { resolveCarousel } from '@/models/domain/home';
 import { AmbientProvider } from '../state/Ambient';
-import { AssistantChat } from '../assistant/AssistantChat';
 import { GlassDock } from './GlassDock';
 import { IntroSplash } from './IntroSplash';
 import { LoginCelebration } from './LoginCelebration';
@@ -44,7 +43,6 @@ export function StoreShell({ data, children }: { data: CatalogData; children: Re
         {/* Espacio para que la barra de pestañas (celular) no tape el pie de página */}
         <div className="tabbar-spacer h-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:hidden [@media(orientation:landscape)_and_(max-height:500px)]:h-[calc(3rem+env(safe-area-inset-bottom,0px))]" aria-hidden="true" />
         <MobileTabBar />
-        <AssistantChat />
       </CatalogFilterProvider>
       </div>
       </AmbientProvider>
