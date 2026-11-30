@@ -1,8 +1,12 @@
 'use server';
 
 import { revalidatePath, updateTag } from 'next/cache';
+import { after } from 'next/server';
 import { getSessionUser, requireAdminAction } from '@/lib/auth/session';
+import { siteUrl } from '@/lib/services/email';
+import { sendTelegram, tg } from '@/lib/services/telegram';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getFragrancesByIds } from '@/models/repositories/fragrance.repository';
 import { COMMENT_MAX, reviewErrorMessage } from '@/models/domain/reviews';
 import { getProfile } from '@/models/repositories/profile.repository';
 import { approveReview, deleteReview, setReviewHidden, submitReview } from '@/models/repositories/review.repository';
@@ -36,6 +40,23 @@ export async function submitReviewAction(input: ReviewInput): Promise<ActionResu
         visitor: input.visitor ? String(input.visitor).slice(0, 64) : null,
       });
       if (!res.pending) updateTag(REVIEWS_TAG);
+      if (res.pending) {
+        // Aviso por Telegram después de responder al cliente (no lo hace esperar)
+        const fragranceId = String(input.fragranceId);
+        const author = String(input.name ?? '').trim().slice(0, 60) || 'Anónimo';
+        after(async () => {
+          const f = (await getFragrancesByIds(db, [fragranceId]).catch(() => null))?.get(fragranceId);
+          await sendTelegram(
+            [
+              '⭐ <b>Reseña por aprobar</b>',
+              f ? `<b>${tg(f.brand)} · ${tg(f.name)}</b>` : '',
+              `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}  por ${tg(author)}`,
+              comment ? `“${tg(comment.slice(0, 600))}”` : '<i>Sin comentario</i>',
+            ].filter(Boolean).join('\n'),
+            { text: 'Revisar en el panel', url: `${siteUrl()}/admin/resenas` },
+          );
+        });
+      }
       revalidatePath('/cuenta', 'layout');
       revalidatePath('/admin/resenas');
       return res;

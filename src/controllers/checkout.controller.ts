@@ -1,8 +1,12 @@
 'use server';
 
+import { after } from 'next/server';
 import { getSessionUser } from '@/lib/auth/session';
+import { siteUrl } from '@/lib/services/email';
+import { sendTelegram, tg } from '@/lib/services/telegram';
+import { formatPrice } from '@/lib/utils/format';
 import { createSupabasePublicClient, createSupabaseServerClient } from '@/lib/supabase/server';
-import { buildOrderItems, itemsSubtotal, shippingFor, validateCustomer } from '@/models/domain/orders';
+import { buildOrderItems, itemText, itemsSubtotal, shippingFor, validateCustomer } from '@/models/domain/orders';
 import { sizesOf, stockIssues } from '@/models/domain/sizes';
 import { getFragrancesByIds } from '@/models/repositories/fragrance.repository';
 import { quoteCoupon } from '@/models/repositories/coupon.repository';
@@ -112,6 +116,23 @@ export async function placeOrder(input: { customer: Partial<Customer>; lines: Ca
         notifyEmail: prev?.notifyEmail ?? true,
       }).catch(() => undefined);
     }
+    // Aviso al dueño por Telegram después de responder al cliente
+    const notice = { number, items, shipping, discount, coupon, total, name: customer.name, city: [customer.city, customer.state].filter(Boolean).join(', ') };
+    after(() =>
+      sendTelegram(
+        [
+          `🛍️ <b>Pedido nuevo ${tg(notice.number)}</b>`,
+          `${tg(notice.name)}${notice.city ? ` · ${tg(notice.city)}` : ''}`,
+          '',
+          ...notice.items.map((i) => `• ${tg(itemText(i))} — ${formatPrice(i.price * i.qty)}`),
+          '',
+          notice.discount ? `Descuento${notice.coupon ? ` (${tg(notice.coupon)})` : ''}: −${formatPrice(notice.discount)}` : '',
+          `Envío: ${notice.shipping ? formatPrice(notice.shipping) : 'gratis'}`,
+          `<b>Total: ${formatPrice(notice.total)}</b> · pendiente de pago`,
+        ].filter((l, k, a) => l !== '' || (a[k - 1] ?? '') !== '').join('\n'),
+        { text: 'Ver pedidos', url: `${siteUrl()}/admin/pedidos` },
+      ),
+    );
     return { number, items, subtotal, shipping, discount, coupon, total, linkedToAccount: !!user };
   });
 }

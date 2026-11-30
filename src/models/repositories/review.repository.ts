@@ -88,3 +88,10 @@ export async function deleteReview(db: SupabaseClient, id: string): Promise<void
   const { error } = await db.from('reviews').delete().eq('id', id);
   if (error) throw new Error(`No se pudo borrar la reseña: ${error.message}`);
 }
+
+/** Reseñas que esperan aprobación (para el numerito del panel). */
+export async function countPendingReviews(db: SupabaseClient): Promise<number> {
+  const { count, error } = await db.from('reviews').select('id', { count: 'exact', head: true }).eq('pending', true);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
