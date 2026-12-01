@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, FileDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PLACEHOLDER_IMAGE } from '@/config/store';
 import { deleteFragranceAction, setFragranceArchivedAction } from '@/controllers/fragrance.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
@@ -48,9 +48,14 @@ export function FragranceList({ fragrances, config }: { fragrances: FragranceSum
   return (
     <>
       <PageTitle title={`Fragancias (${active.length})`}>
-        <Link href="/admin/fragancias/nueva" className={buttonClass('cream', 'md')}>
-          <Plus className="size-4" /> Nueva fragancia
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/catalogo" className={buttonClass('ghost', 'md')}>
+            <FileDown className="size-4" /> Descargar catálogo
+          </Link>
+          <Link href="/admin/fragancias/nueva" className={buttonClass('cream', 'md')}>
+            <Plus className="size-4" /> Nueva fragancia
+          </Link>
+        </div>
       </PageTitle>
       <div className="mb-3 inline-flex rounded-pill border border-cork bg-umber p-1" role="tablist" aria-label="Fragancias activas o archivadas">
         {(
