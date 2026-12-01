@@ -1,0 +1,290 @@
+/*
+ * Diseño "Noir" (html[data-design='noir']): perfumería de lujo de noche.
+ * Negro total; las fotos de los perfumes son el único color. Títulos en mayúsculas espaciadas (Jost),
+ * botones y datos en letra tipo máquina (IBM Plex Mono), tarjetas rectas y mucho aire.
+ * Se basa en el diseño Clásico (mismas piezas y funciones); aquí solo cambia cómo se ven.
+ */
+
+/* Piezas que solo existen en Noir */
+.only-noir,
+.noir-photo {
+  display: none;
+}
+html[data-design='noir'] .only-noir {
+  display: block;
+}
+html[data-design='noir'] .only-vidrio.noir-show {
+  display: block;
+}
+/* En Noir no van el saludo, la banda inclinada ni las tarjetas de la portada clásica (los datos van en la fila) */
+html[data-design='noir'] :is(.hf-greeting, .hf-band, .not-vidrio) {
+  display: none;
+}
+
+/* ---------- Colores ---------- */
+html[data-design='noir'] {
+  --color-walnut: #050505;
+  --color-umber: #0d0d0d;
+  --color-bark: #161616;
+  --color-cork: #2a2a2a;
+  --color-drift: #6b6b6b;
+  --color-sand: #a3a3a3;
+  --color-cream: #ffffff;
+  --color-ember: #cbb58f;
+  --brand-gradient: linear-gradient(90deg, #ffffff, #cbb58f);
+  --noir-line: rgb(255 255 255 / 0.12);
+  color-scheme: dark;
+}
+
+/* ---------- Tipografía ---------- */
+html[data-design='noir'] :is(h1, h2, h3) {
+  font-family: var(--font-noir), var(--font-sans);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+html[data-design='noir'] .store-root :is(.btn-primary, .btn-cream, [class*='border-cream/80']) {
+  font-family: var(--font-noir-mono), ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+html[data-design='noir'] .store-root .btn-primary,
+html[data-design='noir'] .store-root .btn-cream {
+  background: #fff !important;
+  color: #050505 !important;
+  border-color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-design='noir'] .store-root .btn-primary:hover {
+    background: #d9d9d9;
+  }
+}
+
+/* Tarjetas rectas (los botones redondos y círculos se quedan como están) */
+html[data-design='noir'] .store-root :is(.rounded-3xl, .rounded-2xl, .rounded-xl, [class*='rounded-[20px]'], [class*='rounded-[28px]']) {
+  border-radius: 4px;
+}
+
+/* ---------- Encabezado y barra de pestañas ---------- */
+html[data-design='noir'] .glass-header {
+  background: rgb(5 5 5 / 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--noir-line);
+}
+html[data-design='noir'] .glass-header a span {
+  letter-spacing: 0.32em;
+}
+html[data-design='noir'] .app-tabbar {
+  background: rgb(5 5 5 / 0.92) !important;
+  border-top: 1px solid var(--noir-line);
+}
+
+/* ---------- Portada: el carrusel a pantalla completa con la foto de ambiente ---------- */
+html[data-design='noir'] .home-flow {
+  display: flex;
+  flex-direction: column;
+}
+html[data-design='noir'] .home-flow > .hf-hero { order: 1; }
+html[data-design='noir'] .home-flow > .hf-statement { order: 2; }
+html[data-design='noir'] .home-flow > .hf-catalog { order: 3; }
+html[data-design='noir'] .home-flow > .hf-build { order: 4; }
+html[data-design='noir'] .home-flow > .hf-recent { order: 5; }
+html[data-design='noir'] .home-flow > .hf-curated { order: 6; }
+html[data-design='noir'] .home-flow > .hf-brands { order: 7; }
+html[data-design='noir'] .home-flow > .hf-instagram { order: 8; }
+
+html[data-design='noir'] section[aria-label='Perfumes destacados'] {
+  position: relative;
+  max-width: none;
+  padding: 0;
+}
+/* Barritas del carrusel: abajo, sobre la foto */
+html[data-design='noir'] section[aria-label='Perfumes destacados'] > div:first-child:not(.glass-panel) {
+  position: absolute;
+  z-index: 20;
+  left: max(5vw, 16px);
+  right: max(5vw, 16px);
+  bottom: 22px;
+  margin: 0;
+}
+html[data-design='noir'] section[aria-label='Perfumes destacados'] > p {
+  display: none;
+}
+html[data-design='noir'] section[aria-label='Perfumes destacados'] .glass-panel {
+  min-height: min(88svh, 880px);
+  border: 0;
+  border-radius: 0;
+  background: #050505;
+  padding: 0 max(5vw, 16px) 72px;
+  align-content: end;
+}
+html[data-design='noir'] .noir-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+html[data-design='noir'] .noir-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(5 5 5 / 0.92), rgb(5 5 5 / 0.3) 50%, rgb(5 5 5 / 0.55)),
+    linear-gradient(to right, rgb(5 5 5 / 0.6), transparent 60%);
+}
+/* Con foto de ambiente no hace falta el frasco aparte (ya sale en la foto) */
+html[data-design='noir'] section[aria-label='Perfumes destacados'] .glass-panel:has(.noir-photo) > a[aria-hidden='true'] {
+  display: none;
+}
+html[data-design='noir'] section[aria-label='Perfumes destacados'] .glass-panel:has(.noir-photo) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-design='noir'] section[aria-label='Perfumes destacados'] h1 {
+  font-size: clamp(2.2rem, 6vw, 4.8rem);
+  text-transform: uppercase;
+}
+html[data-design='noir'] section[aria-label='Perfumes destacados'] span.rounded-pill {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.3);
+}
+/* Notas como texto corrido en celular, para no amontonar chips */
+@media (max-width: 639px) {
+  html[data-design='noir'] section[aria-label='Perfumes destacados'] span.rounded-pill {
+    border: 0;
+    padding: 0 10px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-design='noir'] .noir-photo {
+    animation: noir-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes noir-settle {
+  from {
+    transform: scale(1.05);
+    opacity: 0.4;
+  }
+}
+
+/* ---------- Datos en una fila (calificación, envío, perfumes, cuestionario) ---------- */
+html[data-design='noir'] .vidrio-hero .kpi-grid {
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 0 max(5vw, 16px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+@media (min-width: 1024px) {
+  html[data-design='noir'] .vidrio-hero .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+html[data-design='noir'] .kpi-card {
+  min-height: 0;
+  padding: 26px 0;
+  border: 0;
+  border-bottom: 1px solid var(--noir-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-design='noir'] .kpi-ico {
+  display: none;
+}
+html[data-design='noir'] .kpi-label {
+  color: var(--color-sand);
+}
+html[data-design='noir'] .kpi-value {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-noir), var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+html[data-design='noir'] :is(.kpi-tag, .kpi-tag-pink, .kpi-tag-light) {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  color: var(--color-drift);
+  font-family: var(--font-noir-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+html[data-design='noir'] .kpi-card-finder {
+  background: transparent !important;
+  color: inherit !important;
+}
+html[data-design='noir'] .kpi-card-finder .kpi-value {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- La frase que se enciende ---------- */
+html[data-design='noir'] .noir-statement {
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: clamp(96px, 14vw, 180px) max(5vw, 16px);
+}
+.noir-statement p {
+  max-width: 21em;
+  font-family: var(--font-noir), var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1.8rem, 4.2vw, 3.6rem);
+  line-height: 1.28;
+}
+.noir-statement span {
+  color: #3a3a3a;
+  transition: color 0.35s ease;
+}
+.noir-statement span.on,
+.noir-statement p.is-lit span {
+  color: #fff;
+}
+
+/* ---------- Tarjetas del catálogo: superficie oscura y un brillo que cruza al pasar el mouse ---------- */
+html[data-design='noir'] .store-root .aurora-card {
+  background: #0d0d0d;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-design='noir'] .store-root .aurora-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.09) 50%, transparent 60%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  transition: background-position 0.9s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-design='noir'] .store-root .aurora-card:hover::after {
+    background-position: -30% 0;
+  }
+}
+html[data-design='noir'] .store-root .aurora-stage,
+html[data-design='noir'] .store-root .card-photo {
+  background: radial-gradient(circle at 50% 70%, #1c1c1c, #0d0d0d 70%);
+  border-color: var(--noir-line);
+}
+
+/* ---------- Secciones con más aire ---------- */
+html[data-design='noir'] .home-flow > :is(.hf-catalog, .hf-build, .hf-curated, .hf-brands, .hf-instagram) {
+  padding-top: clamp(24px, 4vw, 56px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noir-statement span {
+    color: #fff;
+    transition: none;
+  }
+}

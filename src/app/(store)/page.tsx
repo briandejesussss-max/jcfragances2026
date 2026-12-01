@@ -11,6 +11,7 @@ import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
 import { GradientBand } from '@/views/store/home/GradientBand';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
+import { NoirStatement } from '@/views/store/home/NoirStatement';
 import { RecentlyViewed } from '@/views/store/home/RecentlyViewed';
 import { SocialProof } from '@/views/store/home/SocialProof';
 
@@ -42,6 +43,9 @@ export default async function HomePage() {
           <div className="hf-hero vidrio-hero">
             <FeaturedCarousel ids={carousel} newIds={newIds} />
             <HomeKpis />
+          </div>
+          <div className="hf-statement">
+            <NoirStatement />
           </div>
           <div className="hf-band">
             <GradientBand />

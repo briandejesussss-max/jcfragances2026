@@ -1,12 +1,12 @@
 /*
  * Estética "Degradado" (paleta predeterminada: <html> sin data-palette).
  * Oscuro con degradado naranja → rosa → morado, tarjetas de vidrio y animaciones suaves.
- * Todo está acotado a html:not([data-palette]):not([data-design='vidrio']) para que las otras paletas se vean igual que antes,
+ * Todo está acotado a html:not([data-palette]):not([data-design]) para que las otras paletas se vean igual que antes,
  * y las animaciones solo corren si el celular no pidió "reducir movimiento".
  */
 
 /* ---------- Colores base ---------- */
-html:not([data-palette]):not([data-design='vidrio']) {
+html:not([data-palette]):not([data-design]) {
   --aurora-1: #ff8a1e;
   --aurora-2: #ff4f9a;
   --aurora-3: #9b5dff;
@@ -15,14 +15,14 @@ html:not([data-palette]):not([data-design='vidrio']) {
 }
 
 /* Títulos con tipografía más moderna */
-html:not([data-palette]):not([data-design='vidrio']) :is(h1, h2, h3) {
+html:not([data-palette]):not([data-design]) :is(h1, h2, h3) {
   font-family: var(--font-display), var(--font-sans);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 /* ---------- Fondo "aurora": manchas de color difuminadas detrás de todo ---------- */
-html:not([data-palette]):not([data-design='vidrio']) body::before {
+html:not([data-palette]):not([data-design]) body::before {
   content: '';
   position: fixed;
   inset: -25%;
@@ -36,7 +36,7 @@ html:not([data-palette]):not([data-design='vidrio']) body::before {
 }
 
 /* ---------- Encabezado de vidrio ---------- */
-html:not([data-palette]):not([data-design='vidrio']) .aurora-header {
+html:not([data-palette]):not([data-design]) .aurora-header {
   background: rgb(7 6 11 / 0.62);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
@@ -44,7 +44,7 @@ html:not([data-palette]):not([data-design='vidrio']) .aurora-header {
 }
 
 /* ---------- Texto con degradado (título de la portada) ---------- */
-html:not([data-palette]):not([data-design='vidrio']) .text-aurora {
+html:not([data-palette]):not([data-design]) .text-aurora {
   background: linear-gradient(90deg, var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-2), var(--aurora-1));
   background-size: 250% 100%;
   -webkit-background-clip: text;
@@ -53,7 +53,7 @@ html:not([data-palette]):not([data-design='vidrio']) .text-aurora {
 }
 
 /* ---------- Botones principales con degradado y brillo ---------- */
-html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-cream) {
+html:not([data-palette]):not([data-design]) :is(.btn-primary, .btn-cream) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -64,11 +64,11 @@ html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-crea
   box-shadow: 0 8px 22px -12px rgb(0 0 0 / 0.7);
 }
 @media (hover: hover) and (pointer: fine) {
-  html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-cream):hover {
+  html:not([data-palette]):not([data-design]) :is(.btn-primary, .btn-cream):hover {
     filter: brightness(1.08);
   }
 }
-html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-cream)::after {
+html:not([data-palette]):not([data-design]) :is(.btn-primary, .btn-cream)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -78,58 +78,58 @@ html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-crea
 }
 
 /* ---------- Tarjetas de perfume: vidrio, halo de color y realce ---------- */
-html:not([data-palette]):not([data-design='vidrio']) .aurora-card {
+html:not([data-palette]):not([data-design]) .aurora-card {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
   border-color: rgb(255 255 255 / 0.1);
   box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.8);
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.6s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  html:not([data-palette]):not([data-design='vidrio']) .aurora-card:hover {
+  html:not([data-palette]):not([data-design]) .aurora-card:hover {
     border-color: rgb(255 79 154 / 0.45);
     box-shadow: 0 26px 50px -26px rgb(0 0 0 / 0.85);
     transform: translateY(-4px);
   }
 }
-html:not([data-palette]):not([data-design='vidrio']) .aurora-stage {
+html:not([data-palette]):not([data-design]) .aurora-stage {
   background: radial-gradient(circle at 50% 64%, rgb(255 94 168 / 0.26), rgb(155 93 255 / 0.08) 45%, transparent 70%);
 }
 
 /* ---------- Animaciones (solo si no se pidió "reducir movimiento") ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Las manchas del fondo se mueven muy despacio */
-  html:not([data-palette]):not([data-design='vidrio']) body::before {
+  html:not([data-palette]):not([data-design]) body::before {
     animation: aurora-drift 24s ease-in-out infinite alternate;
   }
   /* El degradado del título "fluye" */
-  html:not([data-palette]):not([data-design='vidrio']) .text-aurora {
+  html:not([data-palette]):not([data-design]) .text-aurora {
     animation: aurora-flow 7s linear infinite;
   }
   /* Destello que cruza los botones principales cada pocos segundos */
-  html:not([data-palette]):not([data-design='vidrio']) :is(.btn-primary, .btn-cream)::after {
+  html:not([data-palette]):not([data-design]) :is(.btn-primary, .btn-cream)::after {
     animation: aurora-sheen 4.5s ease-in-out infinite;
   }
   /* Los frascos de la portada flotan */
-  html:not([data-palette]):not([data-design='vidrio']) .aurora-float {
+  html:not([data-palette]):not([data-design]) .aurora-float {
     animation: aurora-float 5.5s ease-in-out infinite;
   }
-  html:not([data-palette]):not([data-design='vidrio']) .aurora-float:nth-child(2n) {
+  html:not([data-palette]):not([data-design]) .aurora-float:nth-child(2n) {
     animation-delay: -1.8s;
     animation-duration: 6.2s;
   }
-  html:not([data-palette]):not([data-design='vidrio']) .aurora-float:nth-child(3n) {
+  html:not([data-palette]):not([data-design]) .aurora-float:nth-child(3n) {
     animation-delay: -3.1s;
   }
   /* El halo detrás de cada frasco "respira" */
-  html:not([data-palette]):not([data-design='vidrio']) .aurora-stage {
+  html:not([data-palette]):not([data-design]) .aurora-stage {
     animation: aurora-breathe 5s ease-in-out infinite;
   }
   /* Las tarjetas aparecen deslizándose al hacer scroll (ScrollReveal) */
-  html.reveal-on:not([data-palette]):not([data-design='vidrio']) .aurora-card:not(.is-in) {
+  html.reveal-on:not([data-palette]):not([data-design]) .aurora-card:not(.is-in) {
     opacity: 0;
     transform: translateY(28px) scale(0.97);
   }
-  html.reveal-on:not([data-palette]):not([data-design='vidrio']) .aurora-card {
+  html.reveal-on:not([data-palette]):not([data-design]) .aurora-card {
     transition-delay: var(--reveal-delay, 0ms);
   }
 }

@@ -2,7 +2,8 @@
  * Diseño y colores de la tienda (se eligen en el botón de paleta y se recuerdan en el dispositivo).
  * - Diseño: "Vidrio" (predeterminado: paneles de vidrio sobre la foto del perfume) o "Clásico" (el anterior).
  *   Se marca en <html data-design="vidrio">.
- * - Colores: funcionan en los dos diseños. "Degradado" no pone atributo; los demás ponen html[data-palette].
+ * - "Noir": negro de lujo con sus propios colores (html[data-design="noir"]); ignora la paleta elegida.
+ * - Colores: funcionan en Vidrio y Clásico. "Degradado" no pone atributo; los demás ponen html[data-palette].
  */
 export const PALETTES = [
   { key: 'aurora', label: 'Degradado', swatch: '#07060b' },
@@ -20,6 +21,7 @@ export type PaletteKey = (typeof PALETTES)[number]['key'];
 export const DESIGNS = [
   { key: 'vidrio', label: 'Vidrio', hint: 'Paneles de vidrio sobre la foto del perfume' },
   { key: 'clasico', label: 'Clásico', hint: 'El diseño anterior' },
+  { key: 'noir', label: 'Noir', hint: 'Negro de lujo: las fotos ponen el color' },
 ] as const;
 
 export type DesignKey = (typeof DESIGNS)[number]['key'];
@@ -45,4 +47,4 @@ export const PALETTE_SOLID: Record<PaletteKey, { bg: string; bg2: string; bark: 
 };
 
 /** Se ejecuta antes de pintar para aplicar diseño y colores guardados sin parpadeo. */
-export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d==='vidrio')h.setAttribute('data-design','vidrio');if(p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;
+export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d==='vidrio'||d==='noir')h.setAttribute('data-design',d);if(d!=='noir'&&p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;

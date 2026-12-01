@@ -24,12 +24,19 @@ function applyPalette(key: PaletteKey) {
 
 function applyDesign(key: DesignKey) {
   const html = document.documentElement;
-  if (key === 'vidrio') html.setAttribute('data-design', 'vidrio');
-  else html.removeAttribute('data-design');
+  if (key === 'clasico') html.removeAttribute('data-design');
+  else html.setAttribute('data-design', key);
   save(DESIGN_STORAGE_KEY, key);
+  // Noir usa sus propios colores; al salir de Noir vuelve la paleta guardada
+  let saved = '';
+  try {
+    saved = localStorage.getItem(PALETTE_STORAGE_KEY) || '';
+  } catch {}
+  if (key === 'noir' || !saved || saved === 'aurora') html.removeAttribute('data-palette');
+  else html.setAttribute('data-palette', saved);
 }
 
-/** Diseño (Vidrio / Clásico) y colores de la tienda. Se recuerdan en este dispositivo. */
+/** Diseño (Vidrio / Clásico / Noir) y colores de la tienda. Se recuerdan en este dispositivo. */
 export function PaletteSwitcher({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<PaletteKey>('aurora');
@@ -40,7 +47,8 @@ export function PaletteSwitcher({ className }: { className?: string }) {
     const html = document.documentElement;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lee lo aplicado antes de hidratar
     setCurrent((html.getAttribute('data-palette') as PaletteKey) || 'aurora');
-    setDesign(html.getAttribute('data-design') === 'vidrio' ? 'vidrio' : 'clasico');
+    const d = html.getAttribute('data-design');
+    setDesign(d === 'vidrio' || d === 'noir' ? d : 'clasico');
   }, []);
 
   useEffect(() => {
@@ -69,7 +77,7 @@ export function PaletteSwitcher({ className }: { className?: string }) {
       {open && (
         <div role="menu" className="palette-menu animate-fade-in absolute right-0 top-11 z-50 flex w-60 flex-col gap-1.5 rounded-2xl border border-cork bg-bark p-2.5">
           <p className="px-1 text-[11px] uppercase tracking-[0.1em] text-sand">Diseño</p>
-          <div className="grid grid-cols-2 gap-1 rounded-pill border border-cork p-1" role="radiogroup" aria-label="Diseño">
+          <div className="grid grid-cols-3 gap-1 rounded-pill border border-cork p-1" role="radiogroup" aria-label="Diseño">
             {DESIGNS.map((d) => (
               <button
                 key={d.key}
@@ -88,7 +96,8 @@ export function PaletteSwitcher({ className }: { className?: string }) {
             ))}
           </div>
           <p className="mt-1.5 px-1 text-[11px] uppercase tracking-[0.1em] text-sand">Colores</p>
-          {PALETTES.map((p) => (
+          {design === 'noir' && <p className="px-1 text-[11px] text-drift">Noir usa sus propios colores: negro y las fotos.</p>}
+          {design !== 'noir' && PALETTES.map((p) => (
             <button
               key={p.key}
               type="button"

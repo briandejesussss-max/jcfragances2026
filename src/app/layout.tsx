@@ -1,15 +1,20 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Outfit } from 'next/font/google';
+import { IBM_Plex_Mono, Inter, Jost, Outfit } from 'next/font/google';
 import { PALETTE_BOOT_SCRIPT } from '@/config/palettes';
 import { ThemeSync } from '@/views/shared/ThemeSync';
 import './globals.css';
 import './aurora.css';
 import './vidrio.css';
 import './app-feel.css';
+import './noir.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 /** Títulos de la estética "Degradado". */
 const outfit = Outfit({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display', display: 'swap' });
+
+/** Diseño "Noir": títulos en mayúsculas espaciadas y letra tipo máquina en botones y datos (sin precarga: solo se bajan si se usan). */
+const jost = Jost({ subsets: ['latin'], weight: ['300', '400'], variable: '--font-noir', display: 'swap', preload: false });
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-noir-mono', display: 'swap', preload: false });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://jcfragances2026.vercel.app';
 
@@ -33,7 +38,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: el script de abajo puede poner data-palette antes de hidratar
-    <html lang="es-MX" className={`${inter.variable} ${outfit.variable}`} suppressHydrationWarning>
+    <html lang="es-MX" className={`${inter.variable} ${outfit.variable} ${jost.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT }} />
       </head>
