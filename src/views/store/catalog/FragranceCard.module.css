@@ -19,17 +19,19 @@
 }
 
 .stage {
+  perspective: 700px;
   background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--color-bark) 90%, transparent), transparent 70%);
 }
 
 .bottle {
   filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.55));
-  transition: transform 0.4s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (hover: hover) and (pointer: fine) {
+/* 3D: al pasar el mouse el frasco gira un poco (la tarjeta se queda quieta) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card:hover .bottle {
-    transform: scale(1.04);
+    transform: rotateY(-18deg) rotateX(4deg) scale(1.05);
   }
 }
 

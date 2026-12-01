@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ShoppingBag } from 'lucide-react';
 import { fragranceSlug } from '@/lib/utils/slug';
@@ -26,6 +26,8 @@ const notesOf = (text: string | undefined) =>
 
 /**
  * Portada: carrusel de perfumes destacados (se eligen en Panel → Tienda → Portada).
+ * Diseño "split hero" de cine: texto a la izquierda y, a la derecha, la foto de ambiente con
+ * movimiento lento de cámara, luz, viñeta y grano, con el frasco en 3D y su reflejo.
  * Pasa solo cada 4.5 s con barritas tipo historias, se desliza con el dedo y se pausa al tocarlo.
  * Con "reducir movimiento" no avanza solo.
  */
@@ -37,6 +39,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
   const [reduced, setReduced] = useState(false);
   const [hidden, setHidden] = useState(false);
   const touchX = useRef<number | null>(null);
+  const raf = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,9 +72,36 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
   const firstOk = decants.find((s) => sizeState(f, s.key, sizes).ok && !sizeState(f, s.key, sizes).onDemand) ?? decants.find((s) => sizeState(f, s.key, sizes).ok);
   const go = (d: number) => setI((x) => (x + d + list.length) % list.length);
 
+  const bg = f.bgImage || f.image;
+  const notes = notesOf(f.notes);
+
+  // 3D: el frasco sigue al mouse (solo con mouse; en celular se balancea solo con CSS)
+  const onMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || reduced) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      el.style.setProperty('--ry', `${(x * 26).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${(-y * 16).toFixed(2)}deg`);
+      el.style.setProperty('--mx', `${(x * 100 + 50).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(y * 100 + 50).toFixed(1)}%`);
+    });
+  };
+  const onLeave = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(raf.current);
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--mx', '50%');
+    el.style.setProperty('--my', '40%');
+  };
+
   return (
     <section
-      className="mx-auto max-w-6xl px-4 pb-4 pt-4 sm:pt-6"
+      className={`${styles.hero} relative mx-auto max-w-6xl px-4 pb-4 pt-4 sm:pt-6`}
       aria-roledescription="carrusel"
       aria-label="Perfumes destacados"
       onMouseEnter={() => setPaused(true)}
@@ -106,15 +136,20 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
       )}
 
       <div key={f.id} className={`${styles.slide} glass-panel`} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
+        {/* Lado izquierdo: el texto entra línea por línea */}
         <div className={`${styles.text} relative z-10 order-2 sm:order-1`}>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+          <p className={`${styles.line} text-[11px] uppercase tracking-[0.2em] text-ember`} style={{ ['--d' as string]: '0ms' }}>
             {newIds.includes(f.id) ? '✦ Nuevo en la tienda' : '✦ Destacado'} · {idx + 1}/{list.length}
           </p>
-          <p className="mt-3 text-xs uppercase tracking-[0.14em] text-sand">{f.brand}</p>
-          <h1 className="text-[clamp(2rem,9vw,3.6rem)] leading-[0.95]">{f.name}</h1>
-          {notesOf(f.notes).length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {notesOf(f.notes).map((n) => (
+          <p className={`${styles.line} mt-3 text-xs uppercase tracking-[0.14em] text-sand`} style={{ ['--d' as string]: '80ms' }}>
+            {f.brand}
+          </p>
+          <h1 className={`${styles.title} text-[clamp(2.2rem,8vw,4.4rem)] leading-[0.92]`}>
+            <span className={styles.titleIn}>{f.name}</span>
+          </h1>
+          {notes.length > 0 && (
+            <div className={`${styles.line} mt-4 flex flex-wrap gap-1.5`} style={{ ['--d' as string]: '260ms' }}>
+              {notes.map((n) => (
                 <span key={n} className="rounded-pill border border-cream/15 bg-walnut/50 px-2.5 py-1 text-[11px] text-sand">
                   {n}
                 </span>
@@ -122,11 +157,11 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
             </div>
           )}
           {from > 0 && (
-            <p className="mt-4 text-sm text-sand">
+            <p className={`${styles.line} mt-4 text-sm text-sand`} style={{ ['--d' as string]: '340ms' }}>
               Decants desde <strong className="font-mono text-2xl text-cream">{price(from)}</strong>
             </p>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className={`${styles.line} mt-5 flex flex-wrap gap-2`} style={{ ['--d' as string]: '420ms' }}>
             {firstOk && (
               <button type="button" onClick={() => addToCart(f.id, firstOk.key)} className={buttonClass('primary', 'md')}>
                 <ShoppingBag className="size-4" /> Agregar {firstOk.label}
@@ -137,11 +172,50 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
             </Link>
           </div>
         </div>
-        <Link href={`/perfume/${fragranceSlug(f)}`} className={`${styles.bottle} relative order-1 mx-auto block h-[30svh] w-full max-w-xs sm:order-2 sm:h-[48svh]`} tabIndex={-1} aria-hidden="true">
-          <SmartImage src={f.image!} alt="" fill priority={idx === 0} sizes="(max-width: 640px) 80vw, 40vw" className="object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.55)]" />
+
+        {/* Lado derecho: escenario de cine con el frasco en 3D */}
+        <Link
+          href={`/perfume/${fragranceSlug(f)}`}
+          className={`${styles.stage} order-1 sm:order-2`}
+          tabIndex={-1}
+          aria-hidden="true"
+          onPointerMove={onMove}
+          onPointerLeave={onLeave}
+        >
+          {bg && (
+            <span className={`${styles.scene} ${f.bgImage ? '' : styles.sceneBlur}`}>
+              <SmartImage src={bg} alt="" fill priority={idx === 0} sizes="(max-width: 640px) 100vw, 55vw" className="object-cover" />
+            </span>
+          )}
+          <span className={styles.beam} />
+          <span className={styles.vignette} />
+          <span className={styles.grain} />
+          <span className={styles.floor} />
+          <span className={styles.rig}>
+            <span className={styles.bottle}>
+              <SmartImage src={f.image!} alt="" fill priority={idx === 0} sizes="(max-width: 640px) 70vw, 30vw" className="object-contain" />
+            </span>
+            <span className={styles.reflection}>
+              <SmartImage src={f.image!} alt="" fill sizes="(max-width: 640px) 70vw, 30vw" className="object-contain" />
+            </span>
+          </span>
+          <span className={styles.counter}>
+            <b>{String(idx + 1).padStart(2, '0')}</b> / {String(list.length).padStart(2, '0')}
+          </span>
         </Link>
       </div>
       {list.length > 1 && <p className="mt-2 text-center text-[11px] text-drift">Desliza para ver más perfumes</p>}
+      {/* Carga de antemano las fotos del siguiente perfume para que entre sin huecos */}
+      {list.length > 1 && (
+        <span className="pointer-events-none absolute size-px overflow-hidden opacity-0" aria-hidden="true">
+          {[list[(idx + 1) % list.length]].map((n) => (
+            <Fragment key={n.id}>
+              {n.image && <SmartImage src={n.image} alt="" width={64} height={64} sizes="(max-width: 640px) 70vw, 30vw" loading="eager" />}
+              {n.bgImage && <SmartImage src={n.bgImage} alt="" width={64} height={64} sizes="(max-width: 640px) 100vw, 55vw" loading="eager" />}
+            </Fragment>
+          ))}
+        </span>
+      )}
     </section>
   );
 }
