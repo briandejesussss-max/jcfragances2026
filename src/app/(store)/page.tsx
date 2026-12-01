@@ -1,6 +1,6 @@
 import { getCatalog } from '@/controllers/catalog.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
-import { resolveCarousel, resolveOccasions } from '@/models/domain/home';
+import { heroStyleOf, resolveCarousel, resolveOccasions } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { BuildDecant } from '@/views/store/home/BuildDecant';
@@ -42,7 +42,7 @@ export default async function HomePage() {
           </div>
           {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
           <div className="hf-hero vidrio-hero">
-            <FeaturedCarousel ids={carousel} newIds={newIds} />
+            <FeaturedCarousel ids={carousel} newIds={newIds} variant={heroStyleOf(home)} />
             <HomeKpis />
           </div>
           <div className="hf-families">

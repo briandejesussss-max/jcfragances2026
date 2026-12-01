@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ShoppingBag } from 'lucide-react';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { minSizePrice, sizeState } from '@/models/domain/sizes';
-import type { Fragrance } from '@/models/types';
+import type { Fragrance, HeroStyle } from '@/models/types';
 import { buttonClass } from '@/views/shared/Button';
 import { SmartImage } from '@/views/shared/SmartImage';
 import { useAmbient } from '../state/Ambient';
@@ -26,12 +26,14 @@ const notesOf = (text: string | undefined) =>
 
 /**
  * Portada: carrusel de perfumes destacados (se eligen en Panel → Tienda → Portada).
- * Diseño "split hero" de cine: texto a la izquierda y, a la derecha, la foto de ambiente con
- * movimiento lento de cámara, luz, viñeta y grano, con el frasco en 3D y su reflejo.
+ * Dos presentaciones (Panel → Tienda → Portada):
+ * - "split": texto a la izquierda y, a la derecha, la escena de cine (foto de ambiente con movimiento
+ *   lento de cámara, luz, viñeta y grano) con el frasco al frente.
+ * - "cine": la escena ocupa todo el ancho y el texto va encima, como portada de película.
  * Pasa solo cada 4.5 s con barritas tipo historias, se desliza con el dedo y se pausa al tocarlo.
  * Con "reducir movimiento" no avanza solo.
  */
-export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?: string[] }) {
+export function FeaturedCarousel({ ids, newIds = [], variant = 'split' }: { ids: string[]; newIds?: string[]; variant?: HeroStyle }) {
   const { byId, sizes, price, addToCart } = useStore();
   const list = ids.map((id) => byId.get(id)).filter((f): f is NonNullable<typeof f> => !!f);
   const [i, setI] = useState(0);
@@ -39,7 +41,6 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
   const [reduced, setReduced] = useState(false);
   const [hidden, setHidden] = useState(false);
   const touchX = useRef<number | null>(null);
-  const raf = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -74,30 +75,6 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
 
   const bg = f.bgImage || f.image;
   const notes = notesOf(f.notes);
-
-  // 3D: el frasco sigue al mouse (solo con mouse; en celular se balancea solo con CSS)
-  const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse' || reduced) return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(() => {
-      el.style.setProperty('--ry', `${(x * 26).toFixed(2)}deg`);
-      el.style.setProperty('--rx', `${(-y * 16).toFixed(2)}deg`);
-      el.style.setProperty('--mx', `${(x * 100 + 50).toFixed(1)}%`);
-      el.style.setProperty('--my', `${(y * 100 + 50).toFixed(1)}%`);
-    });
-  };
-  const onLeave = (e: React.PointerEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    cancelAnimationFrame(raf.current);
-    el.style.setProperty('--ry', '0deg');
-    el.style.setProperty('--rx', '0deg');
-    el.style.setProperty('--mx', '50%');
-    el.style.setProperty('--my', '40%');
-  };
 
   return (
     <section
@@ -135,7 +112,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
         </div>
       )}
 
-      <div key={f.id} className={`${styles.slide} glass-panel`} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
+      <div key={f.id} className={`${styles.slide} ${variant === 'cine' ? styles.cine : ''} glass-panel`} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
         {/* Lado izquierdo: el texto entra línea por línea */}
         <div className={`${styles.text} relative z-10 order-2 sm:order-1`}>
           <p className={`${styles.line} text-[11px] uppercase tracking-[0.2em] text-ember`} style={{ ['--d' as string]: '0ms' }}>
@@ -144,9 +121,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
           <p className={`${styles.line} mt-3 text-xs uppercase tracking-[0.14em] text-sand`} style={{ ['--d' as string]: '80ms' }}>
             {f.brand}
           </p>
-          <h1 className={`${styles.title} text-[clamp(2.2rem,8vw,4.4rem)] leading-[0.92]`}>
-            <span className={styles.titleIn}>{f.name}</span>
-          </h1>
+          <h1 className={`${styles.title} text-[clamp(2.2rem,8vw,4.4rem)] leading-[0.92]`}>{f.name}</h1>
           {notes.length > 0 && (
             <div className={`${styles.line} mt-4 flex flex-wrap gap-1.5`} style={{ ['--d' as string]: '260ms' }}>
               {notes.map((n) => (
@@ -179,8 +154,6 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
           className={`${styles.stage} order-1 sm:order-2`}
           tabIndex={-1}
           aria-hidden="true"
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
         >
           {bg && (
             <span className={`${styles.scene} ${f.bgImage ? '' : styles.sceneBlur}`}>
@@ -191,13 +164,8 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
           <span className={styles.vignette} />
           <span className={styles.grain} />
           <span className={styles.floor} />
-          <span className={styles.rig}>
-            <span className={styles.bottle}>
-              <SmartImage src={f.image!} alt="" fill priority={idx === 0} sizes="(max-width: 640px) 70vw, 30vw" className="object-contain" />
-            </span>
-            <span className={styles.reflection}>
-              <SmartImage src={f.image!} alt="" fill sizes="(max-width: 640px) 70vw, 30vw" className="object-contain" />
-            </span>
+          <span className={styles.bottle}>
+            <SmartImage src={f.image!} alt="" fill priority={idx === 0} sizes="(max-width: 640px) 70vw, 30vw" className="object-contain" />
           </span>
           <span className={styles.counter}>
             <b>{String(idx + 1).padStart(2, '0')}</b> / {String(list.length).padStart(2, '0')}

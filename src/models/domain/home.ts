@@ -1,5 +1,5 @@
 import { createdTimestamp } from './catalog';
-import type { FragranceSummary, HomeConfig, HomeOccasion, InstagramPhoto } from '../types';
+import type { FragranceSummary, HeroStyle, HomeConfig, HomeOccasion, InstagramPhoto } from '../types';
 
 /** Portada: valores predeterminados y reglas. */
 
@@ -9,6 +9,13 @@ export const MAX_AUTO_NEW = 3;
 /** Tope total del carrusel: por defecto, mínimo y máximo que se puede elegir en el panel. */
 export const DEFAULT_CAROUSEL_MAX = 6;
 export const CAROUSEL_MAX_RANGE = [3, 10] as const;
+/** Tipos de presentación de la portada. */
+export const HERO_STYLES: Array<{ key: HeroStyle; label: string; hint: string }> = [
+  { key: 'split', label: 'Split hero', hint: 'Texto a la izquierda y la escena del perfume a la derecha' },
+  { key: 'cine', label: 'Cinematic hero', hint: 'La escena ocupa todo el ancho y el texto va encima, como portada de película' },
+];
+export const heroStyleOf = (home: HomeConfig | undefined): HeroStyle => (home?.heroStyle === 'cine' ? 'cine' : 'split');
+
 export const carouselMaxOf = (home: HomeConfig | undefined) =>
   Math.min(CAROUSEL_MAX_RANGE[1], Math.max(CAROUSEL_MAX_RANGE[0], Math.round(Number(home?.carouselMax) || DEFAULT_CAROUSEL_MAX)));
 export const DEFAULT_NEW_DAYS = 30;
@@ -91,5 +98,5 @@ export function sanitizeHome(input: HomeConfig | undefined, validIds: Set<string
     .slice(0, MAX_INSTAGRAM);
   const carouselIds = [...new Set((input?.carouselIds ?? []).filter((id) => validIds.has(id)))].slice(0, MAX_CAROUSEL);
   const newDays = Math.min(365, Math.max(1, Math.round(Number(input?.newDays) || DEFAULT_NEW_DAYS)));
-  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays, carouselMax: carouselMaxOf(input) };
+  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays, carouselMax: carouselMaxOf(input), heroStyle: heroStyleOf(input) };
 }
