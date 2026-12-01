@@ -194,11 +194,7 @@ export interface HomeConfig {
   newDays?: number;
   /** Tope total de perfumes en el carrusel (nuevos + elegidos). Por defecto 6. */
   carouselMax?: number;
-  /** Tipo de presentación de la portada: texto y escena lado a lado, o escena a todo lo ancho. */
-  heroStyle?: HeroStyle;
 }
-
-export type HeroStyle = 'split' | 'cine';
 
 export type OrderStatus =
   | 'pendiente_pago'

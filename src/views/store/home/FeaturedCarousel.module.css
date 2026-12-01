@@ -1,314 +1,54 @@
-/*
- * Portada con dos presentaciones (colores de la paleta activa):
- * - Split hero: texto a la izquierda y la escena de cine a la derecha.
- * - Cinematic hero (.cine): la escena ocupa todo y el texto va encima.
- * La escena: foto de ambiente con movimiento lento de cámara, haz de luz, viñeta, grano y el frasco al frente.
- */
+/* Carrusel de destacados de la portada. Colores de la paleta activa. */
 .slide {
   position: relative;
   display: grid;
+  align-items: center;
+  gap: 1rem;
+  min-height: 62svh;
   overflow: hidden;
+  padding: 1.25rem;
   border-radius: 28px;
   border: 1px solid color-mix(in srgb, var(--color-cream) 10%, transparent);
   background:
-    radial-gradient(70% 60% at 75% 55%, color-mix(in srgb, var(--tint) 26%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 70% 55%, color-mix(in srgb, var(--tint) 33%, transparent), transparent 70%),
     linear-gradient(160deg, color-mix(in srgb, var(--color-cream) 7%, transparent), transparent);
 }
-.text {
-  padding: 1.25rem 1.25rem 1.5rem;
-  align-self: center;
-}
+
 @media (min-width: 640px) {
   .slide {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    min-height: min(64svh, 640px);
-  }
-  .text {
-    padding: 2.75rem 1rem 2.75rem 2.75rem;
+    grid-template-columns: 1fr 1fr;
+    min-height: 56svh;
+    padding: 2.5rem;
   }
 }
 
-/* ---------- Escenario ---------- */
-.stage {
-  --mx: 62%;
-  --my: 38%;
-  position: relative;
-  display: block;
-  min-height: 36svh;
-  overflow: hidden;
-  isolation: isolate;
-  background: #050302;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-cream) 10%, transparent);
-}
-@media (min-width: 640px) {
-  .stage {
-    min-height: 100%;
-    border-bottom: 0;
-    border-left: 1px solid color-mix(in srgb, var(--color-cream) 10%, transparent);
-  }
-}
-
-/* Foto de ambiente con "travelling" lento de cámara */
-.scene {
-  position: absolute;
-  inset: -4%;
-  z-index: 0;
-  /* Desenfoque de cámara: el fondo queda atrás y el frasco 3D al frente */
-  filter: blur(7px) saturate(1.15) brightness(0.6) contrast(1.05);
-  transform: scale(1.04);
-}
-.sceneBlur {
-  filter: blur(38px) saturate(1.7) brightness(0.55);
-  transform: scale(1.5);
-}
-
-/* Haz de luz del color del perfume */
-.beam {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    radial-gradient(38% 46% at var(--mx) var(--my), color-mix(in srgb, var(--tint) 40%, transparent), transparent 70%),
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.1) 46%, transparent 58%);
-  background-size: 100% 100%, 260% 100%;
-  mix-blend-mode: screen;
-}
-
-/* Viñeta de cine + bandas oscuras arriba y abajo */
-.vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 16%, transparent 80%, rgb(0 0 0 / 0.7)),
-    radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.6));
-  pointer-events: none;
-}
-@media (min-width: 640px) {
-  .vignette {
-    background:
-      linear-gradient(to right, rgb(0 0 0 / 0.45), transparent 22%),
-      linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 14%, transparent 80%, rgb(0 0 0 / 0.7)),
-      radial-gradient(120% 90% at 55% 45%, transparent 45%, rgb(0 0 0 / 0.6));
-  }
-}
-
-/* Grano de película */
-.grain {
-  position: absolute;
-  inset: -50%;
-  z-index: 3;
-  opacity: 0.13;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
-
-/* Sombra del frasco en el piso */
-.floor {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  bottom: 13%;
-  width: min(58%, 300px);
-  height: 26px;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.75), transparent);
-  filter: blur(4px);
-}
-
-/* Frasco al frente */
-.bottle {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 8%;
-  width: min(60%, 320px);
-  height: 72%;
-  translate: -50% 0;
-  filter: drop-shadow(0 34px 34px rgb(0 0 0 / 0.6)) drop-shadow(0 0 40px color-mix(in srgb, var(--tint) 30%, transparent));
-}
-
-.counter {
-  position: absolute;
-  z-index: 6;
-  right: 1rem;
-  bottom: 0.85rem;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: rgb(255 255 255 / 0.6);
-}
-.counter b {
-  color: #fff;
-  font-weight: 600;
-}
-
-/* ---------- Barritas ---------- */
 .bar {
   display: block;
   height: 100%;
   border-radius: 9999px;
   background: var(--brand-gradient, var(--color-ember));
 }
+
 .barActive {
   animation-name: fill;
   animation-timing-function: linear;
 }
+
 @keyframes fill {
-  from {
-    width: 0;
-  }
+  from { width: 0; }
 }
 
-.title {
-  margin-top: 0.15rem;
-}
-
-/* ---------- Cinematic hero: la escena a todo lo ancho y el texto encima ---------- */
-.cine {
-  grid-template-columns: 1fr !important;
-  /* En celular: frasco arriba y el texto abajo, sin encimarse */
-  min-height: 600px;
-  align-items: end;
-}
-.cine .stage {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  border: 0;
-}
-.cine .bottle {
-  top: 5%;
-  height: 36%;
-}
-.cine .floor {
-  bottom: 56%;
-  width: min(40%, 200px);
-}
-/* Oscurece de abajo hacia arriba para que el texto se lea sobre la foto */
-.cine .vignette {
-  background:
-    linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.55) 38%, transparent 66%),
-    linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 16%),
-    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.55));
-}
-.cine .text {
-  position: relative;
-  z-index: 10;
-  order: 2;
-  align-self: end;
-  padding: 1.25rem 1.25rem 1.6rem;
-  /* Texto claro sobre la foto, sin importar la paleta */
-  --color-cream: #ffffff;
-  --color-sand: rgb(255 255 255 / 0.8);
-  --color-walnut: #0d0907;
-  color: #fff;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
-}
-.cine .counter {
-  top: 1rem;
-  bottom: auto;
-}
-@media (min-width: 640px) {
-  .cine {
-    min-height: min(76svh, 720px);
-    align-items: center;
-  }
-  .cine .text {
-    align-self: center;
-    max-width: 34rem;
-    padding: 3rem 1rem 3rem 3rem;
-  }
-  .cine .bottle {
-    left: 72%;
-    top: 10%;
-    height: 78%;
-    width: min(36%, 340px);
-  }
-  .cine .floor {
-    left: 72%;
-    bottom: 9%;
-    width: min(30%, 280px);
-  }
-  .cine .vignette {
-    background:
-      linear-gradient(to right, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.5) 42%, transparent 70%),
-      linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 16%, transparent 80%, rgb(0 0 0 / 0.65)),
-      radial-gradient(120% 90% at 60% 45%, transparent 45%, rgb(0 0 0 / 0.5));
-  }
-}
-
-/* ---------- Movimiento (solo si la persona no pidió reducirlo) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .scene {
-    animation: travel 11s cubic-bezier(0.25, 0.1, 0.25, 1) both;
-  }
-  .beam {
-    animation: sweep 7s ease-in-out infinite;
-  }
-  .grain {
-    animation: grain 0.9s steps(4) infinite;
-  }
-  /* El frasco aparece con un fundido suave */
-  .bottle,
-  .floor {
-    animation: fadeIn 0.9s ease both;
-  }
-  /* El texto aparece línea por línea */
-  .line {
-    animation: lineIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
-  }
-  .title {
-    animation: lineIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
-  }
+  .text { animation: up 0.6s ease-out; }
+  .bottle { animation: pop 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .bottle > * { animation: float 5s ease-in-out 0.7s infinite; }
 }
-
-@keyframes travel {
-  from {
-    transform: scale(1.18) translate(-2%, 1.5%);
-  }
-  to {
-    transform: scale(1.04) translate(1%, -1%);
-  }
+@keyframes up {
+  from { opacity: 0; transform: translateY(16px); }
 }
-@keyframes sweep {
-  0%,
-  100% {
-    background-position: 0 0, 120% 0;
-  }
-  50% {
-    background-position: 0 0, -20% 0;
-  }
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.8) rotate(-6deg); }
 }
-@keyframes grain {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-6%, 4%);
-  }
-  50% {
-    transform: translate(5%, -7%);
-  }
-  75% {
-    transform: translate(-3%, -4%);
-  }
-}
-
-
-
-
-@keyframes lineIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-    filter: blur(6px);
-  }
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
+@keyframes float {
+  50% { transform: translateY(-10px); }
 }

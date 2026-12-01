@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { saveHomeConfigAction } from '@/controllers/home-config.controller';
-import { CAPTION_MAX, CAROUSEL_MAX_RANGE, carouselMaxOf, HERO_STYLES, heroStyleOf, DEFAULT_CAROUSEL_MAX, DEFAULT_NEW_DAYS, DEFAULT_OCCASIONS, MAX_AUTO_NEW, MAX_CAROUSEL, MAX_INSTAGRAM, newArrivals } from '@/models/domain/home';
+import { CAPTION_MAX, CAROUSEL_MAX_RANGE, carouselMaxOf, DEFAULT_CAROUSEL_MAX, DEFAULT_NEW_DAYS, DEFAULT_OCCASIONS, MAX_AUTO_NEW, MAX_CAROUSEL, MAX_INSTAGRAM, newArrivals } from '@/models/domain/home';
 import type { FragranceSummary, HomeConfig, InstagramPhoto } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
 import { Button } from '@/views/shared/Button';
@@ -28,7 +28,6 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
   const [autoNew, setAutoNew] = useState(home?.autoNew !== false);
   const [newDays, setNewDays] = useState(String(home?.newDays ?? DEFAULT_NEW_DAYS));
   const [carouselMax, setCarouselMax] = useState(String(carouselMaxOf(home)));
-  const [heroStyle, setHeroStyle] = useState(heroStyleOf(home));
   // Vista previa: los que hoy entran solos (se calcula con la fecha de alta de cada perfume)
   const [now] = useState(() => Date.now());
   const autoIds = newArrivals({ autoNew, newDays: Number(newDays) }, fragrances, now);
@@ -63,7 +62,6 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
         autoNew,
         newDays: Number(newDays) || DEFAULT_NEW_DAYS,
         carouselMax: Number(carouselMax) || DEFAULT_CAROUSEL_MAX,
-        heroStyle,
         occasions: occasions.map((o) => ({ title: o.title, fragranceId: o.fragranceId || undefined })),
         instagram: photos.filter((p) => p.image),
       });
@@ -79,41 +77,6 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
         <h2 className="text-xl">Portada</h2>
         <p className="text-sm text-sand">Lo primero que ven tus clientes al entrar a la tienda.</p>
       </div>
-
-      {/* Tipo de presentación de la portada */}
-      <fieldset className="rounded-3xl border border-cork bg-umber p-4 sm:p-5">
-        <legend className="px-1 text-sm text-cream">Tipo de portada</legend>
-        <div className="mt-1 grid gap-2 sm:grid-cols-2">
-          {HERO_STYLES.map((h) => (
-            <label
-              key={h.key}
-              className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition ${heroStyle === h.key ? 'border-cream bg-bark' : 'border-cork hover:border-drift'}`}
-            >
-              <input type="radio" name="heroStyle" value={h.key} checked={heroStyle === h.key} onChange={() => setHeroStyle(h.key)} className="mt-1 accent-[var(--color-ember)]" />
-              <span className={`mt-0.5 grid h-10 w-16 shrink-0 overflow-hidden rounded-lg border border-cork ${h.key === 'split' ? 'grid-cols-2' : ''}`} aria-hidden="true">
-                {h.key === 'split' ? (
-                  <>
-                    <span className="flex flex-col justify-center gap-1 bg-bark p-1.5">
-                      <i className="h-1 w-6 rounded bg-cream/70" />
-                      <i className="h-1 w-4 rounded bg-cream/40" />
-                    </span>
-                    <span className="bg-gradient-to-br from-ember/60 to-walnut" />
-                  </>
-                ) : (
-                  <span className="flex flex-col justify-end gap-1 bg-gradient-to-br from-ember/60 to-walnut p-1.5">
-                    <i className="h-1 w-7 rounded bg-cream/80" />
-                    <i className="h-1 w-4 rounded bg-cream/50" />
-                  </span>
-                )}
-              </span>
-              <span>
-                <span className="block text-sm font-medium text-cream">{h.label}</span>
-                <span className="block text-[11px] text-drift">{h.hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Carrusel de la portada */}

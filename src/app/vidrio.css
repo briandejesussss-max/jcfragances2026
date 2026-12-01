@@ -363,9 +363,13 @@ html[data-design='vidrio'] .not-vidrio {
   display: none;
 }
 
-/* Portada: el "split hero" ocupa todo el ancho y las tarjetas de datos van en una fila abajo */
+/* Portada: carrusel a la izquierda y tarjetas de datos a la derecha */
 @media (min-width: 1024px) {
   html[data-design='vidrio'] .vidrio-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
     max-width: 88rem;
     margin: 0 auto;
     padding: 0 1rem;
@@ -375,10 +379,8 @@ html[data-design='vidrio'] .not-vidrio {
     margin: 0;
     padding: 1rem 0 0;
   }
-  html[data-design='vidrio'] .vidrio-hero .kpi-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    height: auto;
-    padding: 0.5rem 0 0;
+  html[data-design='vidrio'] .vidrio-hero > .only-vidrio {
+    padding-top: calc(1rem + 1.1rem);
   }
 }
 .kpi-grid {

@@ -1,18 +1,16 @@
 import { getCatalog } from '@/controllers/catalog.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
-import { heroStyleOf, resolveCarousel, resolveOccasions } from '@/models/domain/home';
+import { resolveCarousel } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { BuildDecant } from '@/views/store/home/BuildDecant';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
 import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
-import { FamilyTiles } from '@/views/store/home/FamilyTiles';
 import { FinderPromo } from '@/views/store/home/FinderPromo';
 import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
 import { GradientBand } from '@/views/store/home/GradientBand';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
-import { Occasions } from '@/views/store/home/Occasions';
 import { RecentlyViewed } from '@/views/store/home/RecentlyViewed';
 import { SocialProof } from '@/views/store/home/SocialProof';
 
@@ -42,20 +40,14 @@ export default async function HomePage() {
           </div>
           {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
           <div className="hf-hero vidrio-hero">
-            <FeaturedCarousel ids={carousel} newIds={newIds} variant={heroStyleOf(home)} />
+            <FeaturedCarousel ids={carousel} newIds={newIds} />
             <HomeKpis />
-          </div>
-          <div className="hf-families">
-            <FamilyTiles fragrances={fragrances} />
           </div>
           <div className="hf-band">
             <GradientBand />
           </div>
           <div className="hf-build">
             <BuildDecant featuredId={carousel[0]} />
-          </div>
-          <div className="hf-occasions">
-            <Occasions items={resolveOccasions(home, fragrances)} />
           </div>
         </>
       ) : (
