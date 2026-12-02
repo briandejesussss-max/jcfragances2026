@@ -33,6 +33,8 @@ const blank = (): Fragrance => ({
 
 /** Alta y edición de fragancias. */
 export function FragranceForm({ initial, config }: { initial: Fragrance | null; config: StoreConfig }) {
+  // Una copia (clonada) trae datos pero no id: se guarda como fragancia nueva
+  const isEdit = !!initial?.id;
   const router = useRouter();
   const notify = useToast();
   const sizes = useMemo(() => sizesOf(config), [config]);
@@ -57,7 +59,7 @@ export function FragranceForm({ initial, config }: { initial: Fragrance | null; 
         setError(res.error);
         return;
       }
-      notify(initial ? 'Fragancia actualizada ✓' : 'Fragancia agregada ✓');
+      notify(isEdit ? 'Fragancia actualizada ✓' : 'Fragancia agregada ✓');
       router.push('/admin/fragancias');
       router.refresh();
     });
@@ -130,7 +132,7 @@ export function FragranceForm({ initial, config }: { initial: Fragrance | null; 
       <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
         {error && <Alert className="w-full">{error}</Alert>}
         <Button type="submit" variant="cream" size="lg" disabled={pending}>
-          {pending ? 'Guardando…' : initial ? 'Guardar cambios' : 'Agregar fragancia'}
+          {pending ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Agregar fragancia'}
         </Button>
         <Button variant="ghost" size="lg" onClick={() => router.push('/admin/fragancias')}>
           Cancelar
