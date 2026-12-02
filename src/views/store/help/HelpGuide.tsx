@@ -309,6 +309,26 @@ export function HelpGuide({ config }: { config: StoreConfig }) {
           )}
         </div>
       </Section>
+
+      {/* Créditos de fotos de notas tomadas de Wikimedia Commons (licencias que piden atribución) */}
+      <details className="mt-8 text-[11px] text-drift">
+        <summary className="cursor-pointer">Créditos de fotos</summary>
+        <ul className="mt-2 space-y-1">
+          {PHOTO_CREDITS.map((c) => (
+            <li key={c.what}>
+              {c.what}: <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{c.author}</a>, {c.license}, vía Wikimedia Commons
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
+
+const PHOTO_CREDITS = [
+  { what: 'Piña', author: 'Ivar Leidus', license: 'CC BY-SA 4.0', url: "https://commons.wikimedia.org/wiki/File:Pineapple_%27Victoria%27_with_slice.jpg" },
+  { what: 'Neroli', author: 'Diyarenoon', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Orange_blossom_Flower.jpg' },
+  { what: 'Yodo', author: 'Dnn87', license: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:Iodine_crystals,_99.9%25_purity.jpg' },
+  { what: 'Caramelo', author: 'Rainer Zenz', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Caramel-2.jpg' },
+  { what: 'Praliné', author: 'Wilfredo Rodríguez', license: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Rocky_Mountain_chocolates.jpg' },
+];
