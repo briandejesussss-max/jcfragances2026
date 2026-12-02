@@ -11,6 +11,7 @@ import {
   saveFragrance,
 } from '@/models/repositories/fragrance.repository';
 import type { ActionResult, Fragrance, Pyramid, SizePrice } from '@/models/types';
+import { sanitizeOffer } from '@/models/domain/offers';
 import { runAction, UserError } from './action-result';
 import { CATALOG_TAG } from './catalog.controller';
 
@@ -64,6 +65,7 @@ export async function saveFragranceAction(input: Fragrance): Promise<ActionResul
       prices: input.prices ?? {},
       stock: input.stock ?? existing?.stock,
       inspiration,
+      offer: sanitizeOffer(input.offer),
     };
 
     await saveFragrance(db, fragrance, existing ? undefined : await firstPosition(db));

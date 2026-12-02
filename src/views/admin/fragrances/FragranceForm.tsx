@@ -15,6 +15,7 @@ import { useToast } from '@/views/shared/Toast';
 import { ImageUploadField } from '../shared/ImageUploadField';
 import { prepareBottlePhoto, resizeImage } from '../shared/image-tools';
 import { InspirationFields } from './InspirationFields';
+import { OfferFields } from './OfferFields';
 import { PyramidEditor } from './PyramidEditor';
 import { SizePriceFields } from './SizePriceFields';
 
@@ -98,6 +99,7 @@ export function FragranceForm({ initial, config }: { initial: Fragrance | null; 
           }}
         />
         <SizePriceFields sizes={sizes} prices={f.prices ?? {}} stock={f.stock} onPrices={(p) => set('prices', p)} onStock={(s) => set('stock', s)} />
+        <OfferFields value={f.offer} prices={f.prices} onChange={(o) => set('offer', o)} />
         <InspirationFields value={f.inspiration} onChange={(v) => set('inspiration', v as Fragrance['inspiration'])} uploadName={uploadName} />
       </div>
 

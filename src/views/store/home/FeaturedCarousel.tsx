@@ -7,6 +7,7 @@ import { fragranceSlug } from '@/lib/utils/slug';
 import { minSizePrice, sizeState } from '@/models/domain/sizes';
 import type { Fragrance } from '@/models/types';
 import { buttonClass } from '@/views/shared/Button';
+import { OfferBadge } from '../catalog/OfferBadge';
 import { SmartImage } from '@/views/shared/SmartImage';
 import { useAmbient } from '../state/Ambient';
 import { useStore } from '../state/StoreProvider';
@@ -132,6 +133,7 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
               Decants desde <strong className="font-mono text-2xl text-cream">{price(from)}</strong>
             </p>
           )}
+          <OfferBadge fragrance={f} withEnd className="mt-3" />
           <div className="mt-4 flex flex-wrap gap-2">
             {firstOk && (
               <button type="button" onClick={() => addToCart(f.id, firstOk.key)} className={buttonClass('primary', 'md')}>

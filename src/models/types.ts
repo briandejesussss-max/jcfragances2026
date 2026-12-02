@@ -84,6 +84,17 @@ export interface Fragrance {
   inspiration?: Inspiration;
   /** Archivada: no se ve ni se vende en la tienda, pero conserva todos sus datos. */
   archived?: boolean;
+  /** Oferta: % de descuento con fecha de fin opcional (ver models/domain/offers.ts). */
+  offer?: Offer;
+}
+
+export interface Offer {
+  /** 1 a 90 */
+  percent: number;
+  /** AAAA-MM-DD, último día de la oferta (vacío = hasta que la quites) */
+  endsAt?: string;
+  /** 'decants' (predeterminado) o 'all' (también la botella) */
+  scope?: 'decants' | 'all';
 }
 
 export type Similarity = 'muy' | 'similar' | 'toque';

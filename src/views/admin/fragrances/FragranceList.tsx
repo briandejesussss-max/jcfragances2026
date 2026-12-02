@@ -9,6 +9,7 @@ import { deleteFragranceAction, setFragranceArchivedAction } from '@/controllers
 import { fragranceSlug } from '@/lib/utils/slug';
 import { formatMl, formatPrice } from '@/lib/utils/format';
 import { filterCatalog, DEFAULT_FILTER } from '@/models/domain/catalog';
+import { activeOffer } from '@/models/domain/offers';
 import { hasBottleStock, hasMlStock, minSizePrice, sizesOf } from '@/models/domain/sizes';
 import type { FragranceSummary, StoreConfig } from '@/models/types';
 import { buttonClass } from '@/views/shared/Button';
@@ -95,6 +96,7 @@ export function FragranceList({ fragrances, config }: { fragrances: FragranceSum
                 </Link>
               )}
               <span className="text-[11px] text-drift">
+                {activeOffer(f) && <b className="mr-1 rounded-pill bg-[#e5243b] px-1.5 py-0.5 text-[10px] text-white">−{activeOffer(f)!.percent}%</b>}
                 {f.comingSoon ? '⏳ Próximamente' : `Desde ${formatPrice(minSizePrice(sizes, f))}`} · 🍾 {hasBottleStock(f) ? f.stock?.bottles : '—'} · 💧{' '}
                 {hasMlStock(f) ? `${formatMl(f.stock?.ml ?? 0)} ml` : '—'}
               </span>

@@ -9,9 +9,9 @@ import type { Fragrance, FragranceSummary } from '../types';
  */
 
 const SUMMARY_COLUMNS =
-  'id, position, name:data->>name, brand:data->>brand, concentration:data->>concentration, gender:data->>gender, image:data->>image, bgImage:data->>bgImage, notes:data->>notes, comingSoon:data->comingSoon, profile:data->profile, prices:data->prices, stock:data->stock, inspiration:data->inspiration, archived:data->archived';
+  'id, position, name:data->>name, brand:data->>brand, concentration:data->>concentration, gender:data->>gender, image:data->>image, bgImage:data->>bgImage, notes:data->>notes, comingSoon:data->comingSoon, profile:data->profile, prices:data->prices, stock:data->stock, inspiration:data->inspiration, archived:data->archived, offer:data->offer';
 
-type SummaryRow = Omit<FragranceSummary, 'comingSoon' | 'archived'> & { comingSoon: boolean | null; archived: boolean | null };
+type SummaryRow = Omit<FragranceSummary, 'comingSoon' | 'archived' | 'offer'> & { comingSoon: boolean | null; archived: boolean | null; offer: FragranceSummary['offer'] | null };
 
 const toSummary = (r: SummaryRow): FragranceSummary => ({
   ...r,
@@ -23,6 +23,7 @@ const toSummary = (r: SummaryRow): FragranceSummary => ({
   stock: r.stock ?? undefined,
   inspiration: r.inspiration ?? undefined,
   archived: r.archived ? true : undefined,
+  offer: r.offer ?? undefined,
   bgImage: r.bgImage || undefined,
 });
 
