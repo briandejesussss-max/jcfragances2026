@@ -67,7 +67,10 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
       const content = (
         <>
           <span className={labelCls}>{label}</span>
-          <span className={priceCls}>{st.noPrice ? 'Cotizar' : price(st.price)}</span>
+          <span className={priceCls}>
+            {st.noPrice ? 'Cotizar' : price(st.price)}
+            {!st.noPrice && st.listPrice ? <s className="ml-1 text-[10px] font-normal text-drift">{price(st.listPrice)}</s> : null}
+          </span>
           {/* En la tarjeta chica solo "Bajo pedido"; el tiempo de llegada se ve en la ficha */}
           <span className="text-[11px] leading-tight text-sand">Bajo pedido{large && st.eta ? ` · ${st.eta}` : ''}</span>
         </>
@@ -93,7 +96,14 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
         className={cn(base, st.ok ? 'border-cork bg-walnut/60 hover:border-sand' : 'cursor-not-allowed border-cork/50 opacity-35')}
       >
         <span className={cn(labelCls, 'text-sand')}>{label}</span>
-        <span className={priceCls}>{st.ok ? price(st.price) : st.unavailableLabel}</span>
+        {st.ok && st.listPrice ? (
+          <span className={cn(priceCls, 'leading-tight')}>
+            <s className="block text-[10px] font-normal text-drift">{price(st.listPrice)}</s>
+            <span className="text-[#ff4d5e]">{price(st.price)}</span>
+          </span>
+        ) : (
+          <span className={priceCls}>{st.ok ? price(st.price) : st.unavailableLabel}</span>
+        )}
       </button>
     );
   });

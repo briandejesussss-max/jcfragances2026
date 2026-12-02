@@ -13,8 +13,8 @@ export default async function NewFragrancePage({ searchParams }: { searchParams:
   if (copiar) {
     const { config, fragrance } = await loadAdminFragrance(copiar);
     if (fragrance) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- se quitan id, existencias y archivado
-      const { id, stock, archived, ...rest } = fragrance;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- se quitan id, existencias, archivado y oferta
+      const { id, stock, archived, offer, ...rest } = fragrance;
       const copy: Fragrance = { ...rest, id: '', name: `${fragrance.name} (copia)` };
       return (
         <>

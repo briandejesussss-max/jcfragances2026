@@ -1,3 +1,4 @@
+import { activeOffer, offerAppliesTo, offerPrice } from './offers';
 import { DEFAULT_SIZES } from '@/config/store';
 import { formatMl, round1 } from '@/lib/utils/format';
 import type { BottlePrice, CartLine, Fragrance, OrderItem, SizeConfig, SizeKind, SizePrice, StoreConfig } from '../types';
@@ -51,7 +52,11 @@ export function presentationLabel(sizes: SizeConfig[], f: Fragrance, key: string
 }
 
 export function minSizePrice(sizes: SizeConfig[], f: Fragrance): number {
-  const values = sizes.map((s) => Number(sizePrice(f, s.key)?.price) || 0).filter((v) => v > 0);
+  const o = activeOffer(f);
+  const values = sizes
+    .map((s) => Number(sizePrice(f, s.key)?.price) || 0)
+    .filter((v) => v > 0)
+    .map((v) => (o ? offerPrice(v, o.percent) : v));
   return values.length ? Math.min(...values) : 0;
 }
 
@@ -95,6 +100,8 @@ export interface SizeState {
   /** Bajo pedido sin precio: se cotiza por WhatsApp */
   noPrice?: boolean;
   price: number;
+  /** Precio antes de la oferta (solo si hay oferta activa en esta presentación) */
+  listPrice?: number;
   /** Texto cuando no se puede comprar */
   unavailableLabel?: 'Agotado' | 'N/D' | 'Sin ml' | '—';
   reason?: string;
@@ -106,6 +113,14 @@ export interface SizeState {
  * (pásalo vacío para validar un pedido completo contra el inventario).
  */
 export function sizeState(f: Fragrance, key: string, sizes: SizeConfig[], reserved: Reserved = NO_RESERVATION): SizeState {
+  const st = baseSizeState(f, key, sizes, reserved);
+  // Oferta del perfume: baja el precio (la base de datos aplica la misma regla al cobrar)
+  const o = activeOffer(f);
+  if (o && st.price > 0 && offerAppliesTo(o, key)) return { ...st, listPrice: st.price, price: offerPrice(st.price, o.percent) };
+  return st;
+}
+
+function baseSizeState(f: Fragrance, key: string, sizes: SizeConfig[], reserved: Reserved): SizeState {
   if (key !== BOTTLE) {
     const p = sizePrice(f, key) ?? { price: 0, inStock: true };
     const price = Number(p.price) || 0;

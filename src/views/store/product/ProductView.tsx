@@ -1,3 +1,4 @@
+import { OfferBadge } from '../catalog/OfferBadge';
 import { SmartImage } from '@/views/shared/SmartImage';
 import Link from 'next/link';
 import { ArrowLeft, Clock, Star, Wind } from 'lucide-react';
@@ -50,6 +51,7 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-ember">{f.brand}</p>
               <h1 className="mt-2 text-[clamp(2rem,7vw,3.4rem)]">{f.name}</h1>
+              <OfferBadge fragrance={f} withEnd className="mt-3" />
               <div className="mt-5 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.06em]">
                 <Chip>
                   <Clock className="size-3.5" /> {p.duracion}

@@ -10,6 +10,7 @@ import { inspirationTitle } from '@/models/domain/inspiration';
 import { profileOf } from '@/models/domain/profile';
 import type { FragranceSummary } from '@/models/types';
 import { useStore } from '../state/StoreProvider';
+import { OfferBadge } from './OfferBadge';
 import { SizeButtons } from './SizeButtons';
 import styles from './FragranceCard.module.css';
 
@@ -31,6 +32,7 @@ export function FragranceCard({ fragrance: f, priority = false }: { fragrance: F
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={cn(styles.bottle, 'object-contain p-4')}
           />
+          <OfferBadge fragrance={f} className="absolute bottom-2.5 left-2.5 z-[2]" />
           <span className="card-badges absolute left-2.5 right-12 top-2.5 flex min-w-0 flex-wrap gap-1">
             {f.comingSoon && <Badge strong>⏳ Próximamente</Badge>}
             <Badge>{f.concentration || 'EDP'}</Badge>
