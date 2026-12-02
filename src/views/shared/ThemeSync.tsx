@@ -20,9 +20,10 @@ export function ThemeSync() {
     } catch {
       // sin almacenamiento: se usa lo predeterminado
     }
-    if (d === 'vidrio') h.setAttribute('data-design', 'vidrio');
+    if (d === 'vidrio' || d === 'noir') h.setAttribute('data-design', d);
     else h.removeAttribute('data-design');
-    if (p && p !== 'aurora' && p !== 'vidrio') h.setAttribute('data-palette', p);
+    // Noir tiene sus propios colores: no usa la paleta elegida
+    if (d !== 'noir' && p && p !== 'aurora' && p !== 'vidrio') h.setAttribute('data-palette', p);
     else h.removeAttribute('data-palette');
     if ((window as unknown as { __jfIntroSkip?: boolean }).__jfIntroSkip) h.classList.add('intro-skip');
   }, []);

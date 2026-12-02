@@ -106,6 +106,12 @@ export function FeaturedCarousel({ ids, newIds = [] }: { ids: string[]; newIds?:
       )}
 
       <div key={f.id} className={`${styles.slide} glass-panel`} style={{ ['--tint' as string]: TINTS[idx % TINTS.length] }} aria-live={auto ? 'off' : 'polite'}>
+        {/* Diseño "Noir": la foto de ambiente del perfume a todo lo ancho (en los otros diseños no se muestra) */}
+        {f.bgImage && (
+          <span className="noir-photo" aria-hidden="true">
+            <SmartImage src={f.bgImage} alt="" fill priority={idx === 0} sizes="100vw" className="object-cover" />
+          </span>
+        )}
         <div className={`${styles.text} relative z-10 order-2 sm:order-1`}>
           <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
             {newIds.includes(f.id) ? '✦ Nuevo en la tienda' : '✦ Destacado'} · {idx + 1}/{list.length}

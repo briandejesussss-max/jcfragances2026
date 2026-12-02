@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { CountUp } from '@/views/shared/CountUp';
 import { ArrowRight, Droplets, Sparkles, Star, Truck } from 'lucide-react';
 import { SHIPPING } from '@/config/store';
 import { createdTimestamp } from '@/models/domain/catalog';
@@ -42,7 +43,7 @@ export function HomeKpis() {
   const freeFrom = Number(config.freeShippingFrom) || 0;
 
   return (
-    <div className="only-vidrio">
+    <div className="only-vidrio noir-show">
       <div className="kpi-grid">
         {reviews > 0 ? (
           <a href="#catalogo" className="kpi-card">
@@ -51,7 +52,9 @@ export function HomeKpis() {
             </span>
             <span>
               <span className="kpi-label">Calificación de clientes</span>
-              <strong className="kpi-value">{avg.toFixed(1)} ★</strong>
+              <strong className="kpi-value">
+                <CountUp value={avg} decimals={1} suffix=" ★" />
+              </strong>
               <span className="kpi-tag">
                 {reviews} {reviews === 1 ? 'reseña real' : 'reseñas reales'}
               </span>
@@ -85,7 +88,9 @@ export function HomeKpis() {
           </span>
           <span>
             <span className="kpi-label">Perfumes disponibles</span>
-            <strong className="kpi-value">{available}</strong>
+            <strong className="kpi-value">
+              <CountUp value={available} />
+            </strong>
             <span className="kpi-tag kpi-tag-pink">{newThisWeek > 0 ? `${newThisWeek} ${newThisWeek === 1 ? 'nuevo' : 'nuevos'} esta semana` : 'Ver catálogo'}</span>
           </span>
         </a>
