@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       ...(supabaseHost
         ? [{ protocol: 'https' as const, hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }]
         : []),
+      // Fotos guardadas en la propia página (carpeta public/fotos)
+      { protocol: 'https', hostname: 'jcfragances2026.vercel.app', pathname: '/fotos/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'placehold.co' },
     ],
