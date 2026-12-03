@@ -17,7 +17,7 @@ export const SILLAGE_OPTIONS: Array<{ value: Sillage; label: string }> = [
 export const LONGEVITY_LABEL: Record<Longevity, string> = { poca: 'Poca', media: 'Media', larga: 'Larga' };
 export const SILLAGE_LABEL: Record<Sillage, string> = { suave: 'Suave', moderada: 'Moderada', fuerte: 'Fuerte' };
 
-export const COMMENT_MAX = 600;
+export const COMMENT_MAX = 2000;
 
 /** Opción más votada y su porcentaje (solo entre quienes respondieron). */
 function majority<T extends string>(values: Array<T | null>): { value: T; pct: number; answered: number } | null {
