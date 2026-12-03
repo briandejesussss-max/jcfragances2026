@@ -339,7 +339,4 @@ const PHOTO_CREDITS = [
   { what: 'Notas dulces', author: 'Adam Zivner', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:HardCandy.jpg' },
   { what: 'Cítricos', author: 'Susan Slater', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Citrus_fruits_(lemon,_lime,_orange_and_grapefruit).jpg' },
   { what: 'Notas aromáticas', author: 'Living in Monrovia', license: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:Herb_Bundle_-_Flickr_-_Living_in_Monrovia.jpg' },
-  { what: 'Champaña', author: 'bgvjpe', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Glass_of_champagne.jpg' },
-  { what: 'Bayas silvestres', author: 'Shixart1985', license: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Holding_a_plate_of_mixed_berries.jpg' },
-  { what: 'Benjuí', author: 'Midori', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Kemenyan_resin_benzoin_resin.JPG' },
 ];
