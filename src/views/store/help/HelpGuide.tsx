@@ -331,4 +331,9 @@ const PHOTO_CREDITS = [
   { what: 'Yodo', author: 'Dnn87', license: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:Iodine_crystals,_99.9%25_purity.jpg' },
   { what: 'Caramelo', author: 'Rainer Zenz', license: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Caramel-2.jpg' },
   { what: 'Praliné', author: 'Wilfredo Rodríguez', license: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Rocky_Mountain_chocolates.jpg' },
+  { what: 'Tabaco', author: 'Keshuseeker', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Dried_Tobacco_Leaves.jpg' },
+  { what: 'Palo de rosa', author: 'Kelly Ablard', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Ablard_Rosewood_Discovered_copyright_Kelly_Ablard.jpg' },
+  { what: 'Lima', author: 'Evan-Amos', license: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg' },
+  { what: 'Especias', author: 'Joe mon bkk', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Indian_Spices_Cropped.jpg' },
+  { what: 'Cipriol (nagarmotha)', author: 'Mashoodmj', license: 'CC BY 4.0', url: 'https://commons.wikimedia.org/wiki/File:Rigabbiri_(Nut_grass).jpg' },
 ];
