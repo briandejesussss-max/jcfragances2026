@@ -15,6 +15,7 @@ import { LoginCelebration } from './LoginCelebration';
 import { MobileTabBar } from './MobileTabBar';
 import { PromoBar } from './PromoBar';
 import { SideMenu } from './SideMenu';
+import { QuickSearch } from './QuickSearch';
 
 /** Marco común de la tienda: estado, encabezado, menú, bolsa y pie. */
 export function StoreShell({ data, children }: { data: CatalogData; children: ReactNode }) {
@@ -37,6 +38,7 @@ export function StoreShell({ data, children }: { data: CatalogData; children: Re
         <PromoBar />
         <Header />
         <SideMenu />
+        <QuickSearch />
         <CartDrawer />
         <main className="min-h-[70dvh]">{children}</main>
         <Footer config={data.config} />
