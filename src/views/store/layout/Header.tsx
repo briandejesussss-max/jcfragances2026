@@ -3,10 +3,11 @@
 import { SmartImage } from '@/views/shared/SmartImage';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, ShoppingBag } from 'lucide-react';
+import { Menu, Search, ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { PaletteSwitcher } from '@/views/shared/PaletteSwitcher';
 import { AccountButton } from './AccountButton';
+import { openSearch } from './QuickSearch';
 import { useStore } from '../state/StoreProvider';
 import styles from './Header.module.css';
 
@@ -62,6 +63,16 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={openSearch}
+            aria-label="Buscar perfume"
+            className="hidden items-center gap-2 rounded-pill border border-cork px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-sand hover:text-cream md:flex"
+          >
+            <Search className="size-4" />
+            Buscar
+            <kbd className="ml-1 rounded border border-cork px-1 font-mono text-[10px] normal-case text-drift">/</kbd>
+          </button>
           <PaletteSwitcher />
           {/* En celular, Cuenta y Bolsa viven en la barra de pestañas de abajo */}
           <span className="hidden md:contents">
@@ -78,6 +89,17 @@ export function Header() {
             <span className={cn(styles.count, 'grid place-items-center rounded-full bg-ember px-1 text-[11px] font-semibold text-walnut')}>{count}</span>
           </button>
         </div>
+      </div>
+      {/* Celular y tableta: barra de búsqueda siempre visible bajo el encabezado */}
+      <div className="mx-auto max-w-6xl px-4 pb-3 md:hidden">
+        <button
+          type="button"
+          onClick={openSearch}
+          className="glass-search flex w-full items-center gap-3 rounded-pill border border-cork bg-bark/70 px-4 py-2.5 text-left text-[15px] text-drift active:bg-bark"
+        >
+          <Search className="size-[18px] shrink-0 text-sand" aria-hidden="true" />
+          <span className="truncate">Buscar perfume, marca o nota…</span>
+        </button>
       </div>
     </header>
   );

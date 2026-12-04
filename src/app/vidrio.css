@@ -868,3 +868,12 @@ html[data-design='vidrio'] .home-flow > .hf-instagram { order: 11; }
     animation: none;
   }
 }
+
+/* Barra de búsqueda del encabezado (celular): de vidrio como los botones */
+html[data-design='vidrio'] .glass-search {
+  background: var(--g-fill-strong);
+  border: 1px solid var(--g-line);
+  color: var(--g-ink-soft);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
