@@ -24,8 +24,8 @@ export function SideMenu() {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Centro de control">
-      <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-black/60" onClick={close} />
-      <aside className="animate-fade-in absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto border-r border-dashed border-cork bg-walnut p-5">
+      <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={close} />
+      <aside className="animate-fade-in absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto border-r border-dashed border-cork bg-walnut p-5 [backdrop-filter:blur(28px)_saturate(1.4)] [-webkit-backdrop-filter:blur(28px)_saturate(1.4)]">
         <div className="flex items-center justify-between">
           <h2 className="text-base">Centro de control</h2>
           <button type="button" onClick={close} aria-label="Cerrar" className="rounded-full p-1.5 text-sand hover:bg-bark">
