@@ -9,7 +9,6 @@ import {
   presentationLabel,
   reservedFor,
   sellableKeys,
-  sizeInfo,
   sizeState,
   stockNotices,
 } from '@/models/domain/sizes';
@@ -50,9 +49,10 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
   const notices = stockNotices(f as Fragrance, sizes, config.lowMlThreshold, reserved);
 
   const buttons = sellableKeys(sizes).map((key) => {
+    // Sin contar la bolsa: si la presentación no está a la venta (agotada o N/D) no se muestra hasta que se reactive
+    const avail = sizeState(f as Fragrance, key, sizes);
+    if (avail.hidden || !avail.ok) return null;
     const st = sizeState(f as Fragrance, key, sizes, reserved);
-    const isPartial = key !== BOTTLE && sizeInfo(sizes, key).kind === 'parcial';
-    if (st.hidden || (isPartial && !st.ok)) return null;
     const label = presentationLabel(sizes, f as Fragrance, key, large);
     const base = cn(
       'flex flex-col items-center justify-center rounded-xl border text-center transition',
@@ -110,9 +110,13 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
 
   return (
     <div>
-      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${large ? 84 : 62}px, 1fr))` }}>
-        {buttons}
-      </div>
+      {buttons.some(Boolean) ? (
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${large ? 84 : 62}px, 1fr))` }}>
+          {buttons}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-cork/60 px-3 py-2.5 text-center text-xs uppercase tracking-[0.06em] text-sand">Agotado por ahora</p>
+      )}
       {notices.map((n) => (
         <p key={n} className="mt-2 rounded-lg border border-bad/30 bg-bad/10 px-2 py-1 text-[11px] text-bad">
           {n}
