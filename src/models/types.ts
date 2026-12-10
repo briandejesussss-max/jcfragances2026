@@ -402,3 +402,23 @@ export interface AdminStats {
   sources: Array<{ source: string; visitors: number }>;
   fragrances: Array<{ id: string; name: string; brand: string; views: number; viewers: number; adds: number; sold: number }>;
 }
+
+/** Opinión de un visitante sobre la página (no sobre un perfume). Solo la ve el panel. */
+export interface SiteFeedback {
+  id: string;
+  rating: number;
+  tags: string[];
+  comment: string;
+  authorName: string;
+  page: string;
+  createdAt: string;
+}
+
+export interface SiteFeedbackInput {
+  rating: number;
+  tags: string[];
+  comment: string;
+  name: string;
+  visitor: string | null;
+  page: string;
+}

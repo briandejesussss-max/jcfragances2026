@@ -16,6 +16,7 @@ import { MobileTabBar } from './MobileTabBar';
 import { PromoBar } from './PromoBar';
 import { SideMenu } from './SideMenu';
 import { QuickSearch } from './QuickSearch';
+import { SiteFeedback } from '../feedback/SiteFeedback';
 
 /** Marco común de la tienda: estado, encabezado, menú, bolsa y pie. */
 export function StoreShell({ data, children }: { data: CatalogData; children: ReactNode }) {
@@ -45,6 +46,7 @@ export function StoreShell({ data, children }: { data: CatalogData; children: Re
         {/* Espacio para que la barra de pestañas (celular) no tape el pie de página */}
         <div className="tabbar-spacer h-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:hidden [@media(orientation:landscape)_and_(max-height:500px)]:h-[calc(3rem+env(safe-area-inset-bottom,0px))]" aria-hidden="true" />
         <MobileTabBar />
+        <SiteFeedback />
       </CatalogFilterProvider>
       </div>
       </AmbientProvider>

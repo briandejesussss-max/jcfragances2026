@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { CircleHelp, Heart, KeyRound, PackageSearch, Sparkles, X } from 'lucide-react';
+import { CircleHelp, Heart, KeyRound, MessageSquareHeart, PackageSearch, Sparkles, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { FAMILIES, familyHref } from '@/models/domain/families';
 import type { Currency } from '@/models/types';
 import { Select } from '@/views/shared/Field';
+import { openSiteFeedback } from '../feedback/SiteFeedback';
 import { useStore } from '../state/StoreProvider';
 
 /** Menú lateral: armario, test olfativo, rendimiento por frasco, moneda, rastreo y acceso del propietario. */
@@ -91,6 +92,15 @@ export function SideMenu() {
           <MenuLink href="/ayuda" icon={<CircleHelp className="size-4" />} onClick={close}>
             Guía de compra y cuenta
           </MenuLink>
+          <MenuButton
+            icon={<MessageSquareHeart className="size-4" />}
+            onClick={() => {
+              close();
+              openSiteFeedback();
+            }}
+          >
+            Opina sobre la página
+          </MenuButton>
         </Section>
 
         <div className="mt-auto space-y-3 pt-6">

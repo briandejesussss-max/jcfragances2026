@@ -2,6 +2,7 @@ import { AtSign, CircleHelp, MessageCircle, PackageSearch } from 'lucide-react';
 import Link from 'next/link';
 import { whatsappLink } from '@/lib/utils/whatsapp';
 import type { StoreConfig } from '@/models/types';
+import { FeedbackLink } from '../feedback/FeedbackLink';
 
 export function Footer({ config }: { config: StoreConfig }) {
   const igUrl = config.instagramUrl || `https://www.instagram.com/${config.instagram.replace(/^@/, '')}`;
@@ -32,6 +33,7 @@ export function Footer({ config }: { config: StoreConfig }) {
           <Link href="/ayuda" className="flex items-center gap-2 hover:text-ember">
             <CircleHelp className="size-4" /> Guía para clientes
           </Link>
+          <FeedbackLink />
         </div>
       </div>
       <p className="border-t border-dashed border-cork py-4 text-center text-[11px] uppercase tracking-[0.1em] text-drift">
