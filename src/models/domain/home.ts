@@ -13,7 +13,7 @@ export const carouselMaxOf = (home: HomeConfig | undefined) =>
   Math.min(CAROUSEL_MAX_RANGE[1], Math.max(CAROUSEL_MAX_RANGE[0], Math.round(Number(home?.carouselMax) || DEFAULT_CAROUSEL_MAX)));
 export const DEFAULT_NEW_DAYS = 30;
 const DAY_MS = 86_400_000;
-export const MAX_INSTAGRAM = 12;
+export const MAX_INSTAGRAM = 30;
 export const CAPTION_MAX = 80;
 
 /** Las 4 ocasiones de "Un perfume para cada momento" y las palabras con que se eligen solas. */
@@ -90,6 +90,8 @@ export function sanitizeHome(input: HomeConfig | undefined, validIds: Set<string
     .filter((p) => /^https:\/\//i.test(p.image))
     .slice(0, MAX_INSTAGRAM);
   const carouselIds = [...new Set((input?.carouselIds ?? []).filter((id) => validIds.has(id)))].slice(0, MAX_CAROUSEL);
+  const more = String(input?.instagramMoreUrl ?? '').trim();
+  const instagramMoreUrl = /^https:\/\/(www\.)?instagram\.com\//i.test(more) ? more.slice(0, 500) : undefined;
   const newDays = Math.min(365, Math.max(1, Math.round(Number(input?.newDays) || DEFAULT_NEW_DAYS)));
-  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays, carouselMax: carouselMaxOf(input) };
+  return { carouselIds, ...(featuredId ? { featuredId } : {}), occasions, instagram, autoNew: input?.autoNew !== false, newDays, carouselMax: carouselMaxOf(input), ...(instagramMoreUrl ? { instagramMoreUrl } : {}) };
 }

@@ -205,6 +205,8 @@ export interface HomeConfig {
   newDays?: number;
   /** Tope total de perfumes en el carrusel (nuevos + elegidos). Por defecto 6. */
   carouselMax?: number;
+  /** Link del destacado de Instagram para "Ver más" al final de las fotos (si no hay, el perfil). */
+  instagramMoreUrl?: string;
 }
 
 export type OrderStatus =
