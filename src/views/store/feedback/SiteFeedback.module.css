@@ -1,0 +1,127 @@
+/* Botón flotante "¿Qué te parece la página?": abajo a la derecha, encima de la barra de pestañas (celular) */
+.pill {
+  position: fixed;
+  right: 0.9rem;
+  bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px));
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  border-radius: 9999px;
+  box-shadow:
+    0 12px 32px -10px rgb(0 0 0 / 0.65),
+    0 0 0 1px color-mix(in srgb, var(--color-walnut) 12%, transparent);
+  animation: pill-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  transition: bottom 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* En la ficha del perfume, cuando aparece la barra fija de compra, el botón sube para no taparla */
+:global(body:has([data-buybar='on'])) .pill {
+  bottom: calc(9.4rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .pill,
+  :global(body:has([data-buybar='on'])) .pill {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pill {
+    bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.pillMain {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.4rem 0.6rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pillMain:active {
+  transform: scale(0.97);
+}
+.pillStar {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 9999px;
+  background: var(--color-ember);
+  color: var(--color-walnut);
+  animation: star-nudge 2.4s ease-in-out 900ms 2;
+}
+.pillClose {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: 0.2rem;
+  border-radius: 9999px;
+  opacity: 0.65;
+  touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pillMain:hover {
+    opacity: 0.85;
+  }
+  .pillClose:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--color-walnut) 10%, transparent);
+  }
+}
+
+.sheet {
+  max-height: calc(100dvh - 2rem);
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+  animation: sheet-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 1rem));
+  }
+}
+@keyframes star-nudge {
+  0%,
+  70%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  80% {
+    transform: scale(1.18) rotate(-12deg);
+  }
+  90% {
+    transform: scale(1.1) rotate(8deg);
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .sheet {
+    animation: fade 200ms ease both;
+  }
+  .pillStar {
+    animation: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

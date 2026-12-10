@@ -7,6 +7,7 @@ import { getFragrance, listFragranceSummaries } from '@/models/repositories/frag
 import { listOrders, listOrderTotals } from '@/models/repositories/order.repository';
 import { listCustomers, listGuestBuyers } from '@/models/repositories/customer.repository';
 import { getProfilesByIds } from '@/models/repositories/profile.repository';
+import { adminListSiteFeedback } from '@/models/repositories/site-feedback.repository';
 import { adminListReviews } from '@/models/repositories/review.repository';
 import { getAdminStats } from '@/models/repositories/stats.repository';
 import { getStoreConfig } from '@/models/repositories/store-config.repository';
@@ -65,9 +66,13 @@ export async function loadCustomers(query: string) {
 /** Reseñas para moderar, con el nombre del perfume. */
 export async function loadAdminReviews() {
   const { db } = await requireAdminPage();
-  const [reviews, fragrances] = await Promise.all([adminListReviews(db), listFragranceSummaries(db)]);
+  const [reviews, fragrances, siteFeedback] = await Promise.all([
+    adminListReviews(db),
+    listFragranceSummaries(db),
+    adminListSiteFeedback(db).catch(() => []),
+  ]);
   const names = Object.fromEntries(fragrances.map((f) => [f.id, `${f.brand} ${f.name}`]));
-  return { reviews, names };
+  return { reviews, names, siteFeedback };
 }
 
 export const STATS_RANGES = [7, 30, 90] as const;
