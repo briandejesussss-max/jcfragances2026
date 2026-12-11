@@ -74,7 +74,7 @@ export default async function HomePage() {
         <Catalog />
       </div>
       <div className="hf-instagram">
-        <InstagramGallery photos={gallery} handle={config.instagram} url={config.instagramUrl ?? ''} />
+        <InstagramGallery photos={gallery} handle={config.instagram} url={config.instagramUrl ?? ''} moreUrl={home?.instagramMoreUrl} />
       </div>
     </div>
   );

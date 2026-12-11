@@ -25,6 +25,7 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
   const [carousel, setCarousel] = useState<string[]>(home?.carouselIds?.length ? home.carouselIds : home?.featuredId ? [home.featuredId] : []);
   const [occasions, setOccasions] = useState(DEFAULT_OCCASIONS.map((d, i) => ({ title: home?.occasions?.[i]?.title ?? d.title, fragranceId: home?.occasions?.[i]?.fragranceId ?? '' })));
   const [photos, setPhotos] = useState<InstagramPhoto[]>(home?.instagram ?? []);
+  const [moreUrl, setMoreUrl] = useState(home?.instagramMoreUrl ?? '');
   const [autoNew, setAutoNew] = useState(home?.autoNew !== false);
   const [newDays, setNewDays] = useState(String(home?.newDays ?? DEFAULT_NEW_DAYS));
   const [carouselMax, setCarouselMax] = useState(String(carouselMaxOf(home)));
@@ -64,6 +65,7 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
         carouselMax: Number(carouselMax) || DEFAULT_CAROUSEL_MAX,
         occasions: occasions.map((o) => ({ title: o.title, fragranceId: o.fragranceId || undefined })),
         instagram: photos.filter((p) => p.image),
+        instagramMoreUrl: moreUrl.trim(),
       });
       if (!res.ok) return setError(res.error);
       notify('Portada actualizada ✓');
@@ -220,6 +222,11 @@ export function HomeConfigForm({ home, fragrances }: { home: HomeConfig | undefi
             <Plus className="size-3.5" /> Agregar foto
           </Button>
         )}
+        <label className="block border-t border-dashed border-cork pt-3">
+          <Label>Link del destacado de Instagram (botón “Ver más”)</Label>
+          <Input value={moreUrl} onChange={(e) => setMoreUrl(e.target.value)} placeholder="https://www.instagram.com/s/…" inputMode="url" />
+          <span className="mt-1 block text-[11px] text-drift">Al final de las fotos aparece “Ver más en Instagram” y lleva a este destacado. Si lo dejas vacío, lleva a tu perfil.</span>
+        </label>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

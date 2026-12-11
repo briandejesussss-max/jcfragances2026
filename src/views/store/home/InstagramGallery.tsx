@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { SmartImage } from '@/views/shared/SmartImage';
 import styles from './HomeSections.module.css';
@@ -30,13 +30,15 @@ function IgIcon({ className }: { className?: string }) {
  * "Síguenos en Instagram": una fila de tarjetas tipo historias que se desliza de lado
  * (ocupa poco). Al tocar una se abre en grande; se pasa a la siguiente deslizando o con
  * las flechas, y si tiene perfume de referencia aparece "Ver perfume".
- * Las fotos, textos y referencias se editan en Panel → Tienda → Portada.
+ * Al final, "Ver más en Instagram" lleva al destacado (o al perfil si no hay).
+ * Las fotos, textos, referencias y el destacado se editan en Panel → Tienda → Portada.
  */
-export function InstagramGallery({ photos, handle, url }: { photos: GalleryPhoto[]; handle: string; url: string }) {
+export function InstagramGallery({ photos, handle, url, moreUrl }: { photos: GalleryPhoto[]; handle: string; url: string; moreUrl?: string }) {
   const [open, setOpen] = useState<number | null>(null);
   if (!photos.length) return null;
   const user = handle.replace(/^@/, '') || 'instagram';
   const profile = url || `https://www.instagram.com/${user}`;
+  const more = moreUrl || profile;
 
   return (
     <section className="mx-auto max-w-6xl py-10">
@@ -71,15 +73,25 @@ export function InstagramGallery({ photos, handle, url }: { photos: GalleryPhoto
             )}
           </button>
         ))}
+        <a href={more} target="_blank" rel="noopener noreferrer" className={cn(styles.story, styles.storyMore)}>
+          <span className={styles.igRing}>
+            <span>
+              <IgIcon className="size-6 text-cream" />
+            </span>
+          </span>
+          <span className="mt-3 block text-sm font-semibold leading-snug">Ver más en Instagram</span>
+          <span className="mt-1 block text-[11px] text-sand">{moreUrl ? 'Más pedidos y entregas en nuestro destacado' : `@${user}`}</span>
+          <ArrowRight className="mt-3 size-4 text-ember" />
+        </a>
       </div>
 
-      {open !== null && <Viewer photos={photos} index={open} onIndex={setOpen} onClose={() => setOpen(null)} profile={profile} />}
+      {open !== null && <Viewer photos={photos} index={open} onIndex={setOpen} onClose={() => setOpen(null)} profile={profile} more={more} />}
     </section>
   );
 }
 
 /** Foto en grande: deslizar o flechas para cambiar, Esc o ✕ para cerrar. */
-function Viewer({ photos, index, onIndex, onClose, profile }: { photos: GalleryPhoto[]; index: number; onIndex: (i: number) => void; onClose: () => void; profile: string }) {
+function Viewer({ photos, index, onIndex, onClose, profile, more }: { photos: GalleryPhoto[]; index: number; onIndex: (i: number) => void; onClose: () => void; profile: string; more: string }) {
   const p = photos[index];
   const start = useRef<number | null>(null);
   const go = useCallback((d: number) => onIndex((index + d + photos.length) % photos.length), [index, onIndex, photos.length]);
@@ -155,6 +167,11 @@ function Viewer({ photos, index, onIndex, onClose, profile }: { photos: GalleryP
             <IgIcon className="size-4" /> Ver en Instagram
           </a>
         </div>
+        {index === photos.length - 1 && (
+          <a href={more} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1.5 rounded-pill bg-white/10 px-4 py-2.5 text-xs uppercase tracking-[0.06em]">
+            ¿Quieres ver más? Abre nuestro destacado <ArrowRight className="size-4" />
+          </a>
+        )}
       </div>
     </div>
   );

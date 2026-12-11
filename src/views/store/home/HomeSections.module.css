@@ -104,6 +104,17 @@ html:not([data-palette]) .occasion[data-tone='3'] { background: radial-gradient(
     transform: translateY(-3px);
   }
 }
+.storyMore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-cream);
+  background: color-mix(in srgb, var(--color-bark) 85%, transparent);
+  border-style: dashed;
+}
 .storyShade {
   position: absolute;
   inset: 0;
