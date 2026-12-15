@@ -10,7 +10,7 @@ import { buildOrderItems, itemText, itemsSubtotal, shippingFor, validateCustomer
 import { sizesOf, stockIssues } from '@/models/domain/sizes';
 import { getFragrancesByIds } from '@/models/repositories/fragrance.repository';
 import { quoteCoupon } from '@/models/repositories/coupon.repository';
-import { createOrder, trackOrder } from '@/models/repositories/order.repository';
+import { createOrder, trackOrder, trackOrderByNumber } from '@/models/repositories/order.repository';
 import { getProfile, saveProfile } from '@/models/repositories/profile.repository';
 import { getStoreConfig } from '@/models/repositories/store-config.repository';
 import type { ActionResult, CartLine, Customer, OrderItem, TrackedOrder } from '@/models/types';
@@ -43,6 +43,7 @@ function sanitizeCustomer(c: Partial<Customer>): Customer {
     colonia: clean(c.colonia),
     city: clean(c.city),
     state: clean(c.state),
+    references: clean(c.references, 300),
   };
 }
 
@@ -117,12 +118,13 @@ export async function placeOrder(input: { customer: Partial<Customer>; lines: Ca
       }).catch(() => undefined);
     }
     // Aviso al dueño por Telegram después de responder al cliente
-    const notice = { number, items, shipping, discount, coupon, total, name: customer.name, city: [customer.city, customer.state].filter(Boolean).join(', ') };
+    const notice = { number, items, shipping, discount, coupon, total, name: customer.name, references: customer.references, city: [customer.city, customer.state].filter(Boolean).join(', ') };
     after(() =>
       sendTelegram(
         [
           `🛍️ <b>Pedido nuevo ${tg(notice.number)}</b>`,
           `${tg(notice.name)}${notice.city ? ` · ${tg(notice.city)}` : ''}`,
+          notice.references ? `📍 ${tg(notice.references)}` : '',
           '',
           ...notice.items.map((i) => `• ${tg(itemText(i))} — ${formatPrice(i.price * i.qty)}`),
           '',
@@ -137,14 +139,23 @@ export async function placeOrder(input: { customer: Partial<Customer>; lines: Ca
   });
 }
 
-/** Seguimiento público: requiere número de pedido y el correo con el que se compró. */
-export async function trackOrderAction(number: string, email: string): Promise<ActionResult<TrackedOrder>> {
+/**
+ * Seguimiento público. Solo con el número muestra el estado y la paquetería;
+ * con el correo de la compra también muestra productos y montos.
+ */
+export async function trackOrderAction(number: string, email = ''): Promise<ActionResult<TrackedOrder>> {
   return runAction(async () => {
     const n = clean(number, 30);
     const m = clean(email, 160);
-    if (!n || !m) throw new UserError('Escribe tu número de pedido y tu correo');
-    const order = await trackOrder(createSupabasePublicClient(), n, m);
-    if (!order) throw new UserError('No encontramos ese pedido. Revisa el número y el correo.');
+    if (!n) throw new UserError('Escribe tu número de pedido');
+    const db = createSupabasePublicClient();
+    if (m) {
+      const order = await trackOrder(db, n, m);
+      if (!order) throw new UserError('No encontramos ese pedido con ese correo. Revisa el número y el correo.');
+      return order;
+    }
+    const order = await trackOrderByNumber(db, n);
+    if (!order) throw new UserError('No encontramos ese pedido. Revisa el número (por ejemplo JS-1020).');
     return order;
   });
 }

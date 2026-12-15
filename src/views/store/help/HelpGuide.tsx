@@ -248,7 +248,7 @@ export function HelpGuide({ config }: { config: StoreConfig }) {
           <Link href="/rastreo" className="text-cream underline underline-offset-4">
             Rastrear pedido
           </Link>{' '}
-          con tu número de pedido y el correo con el que compraste.
+          solo con tu número de pedido (con tu correo también ves tus productos y el total).
         </Note>
       </Section>
 

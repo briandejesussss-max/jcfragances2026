@@ -150,6 +150,7 @@ export async function saveProfileAction(input: Pick<CustomerProfile, 'name' | 'p
       colonia: clean(a.colonia),
       city: clean(a.city),
       state: clean(a.state),
+      references: clean(a.references, 300),
     };
     await saveProfile(db, { id: user.id, name, phone: clean(input.phone, 20), address, notifyEmail: !!input.notifyEmail });
     return undefined;

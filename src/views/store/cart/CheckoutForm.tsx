@@ -9,12 +9,12 @@ import { MEXICAN_STATES } from '@/models/domain/address';
 import { CUSTOMER_REQUIRED } from '@/models/domain/orders';
 import type { Customer } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
-import { Field, Input, Select } from '@/views/shared/Field';
+import { Field, Input, Select, Textarea } from '@/views/shared/Field';
 import { usePersistentState } from '../state/usePersistentState';
 import { useStore } from '../state/StoreProvider';
 import { useZipLookup } from './useZipLookup';
 
-const EMPTY: Customer = { name: '', phone: '', email: '', street: '', numExt: '', numInt: '', cp: '', colonia: '', city: '', state: '' };
+const EMPTY: Customer = { name: '', phone: '', email: '', street: '', numExt: '', numInt: '', cp: '', colonia: '', city: '', state: '', references: '' };
 
 /** Datos de entrega y envío del pedido. El total definitivo lo calcula el servidor. */
 export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: PlacedOrder, email: string) => void; disabled: boolean; coupon?: string }) {
@@ -22,6 +22,8 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
   // Se recuerdan los datos en este dispositivo para la próxima compra.
   const [c, setC] = usePersistentState<Customer>('jf26_customer', EMPTY);
   const [noExt, setNoExt] = useState(false);
+  // La colonia se escribe a mano si no aparece en la lista del C.P.
+  const [manualCol, setManualCol] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [truck, setTruck] = useState<TruckState>('idle');
@@ -96,6 +98,8 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
   };
 
   const colonias = zip.info?.colonias ?? [];
+  const useList = colonias.length > 1 && !manualCol && (!c.colonia || colonias.includes(c.colonia));
+  const OTHER = '__otra__';
 
   return (
     <form onSubmit={submit} className="space-y-3">
@@ -129,17 +133,39 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
           <Input value={c.cp} onChange={(e) => set('cp', e.target.value.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" autoComplete="postal-code" required />
         </Field>
         <Field label="Colonia">
-          {colonias.length > 1 ? (
-            <Select value={c.colonia} onChange={(e) => set('colonia', e.target.value)} required>
+          {useList ? (
+            <Select
+              value={c.colonia}
+              onChange={(e) => {
+                if (e.target.value === OTHER) {
+                  setManualCol(true);
+                  set('colonia', '');
+                } else set('colonia', e.target.value);
+              }}
+              required
+            >
               <option value="">Selecciona una colonia</option>
               {colonias.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
+              <option value={OTHER}>No aparece, la escribo</option>
             </Select>
           ) : (
-            <Input value={c.colonia} onChange={(e) => set('colonia', e.target.value)} required />
+            <Input value={c.colonia} onChange={(e) => set('colonia', e.target.value)} placeholder="Escribe tu colonia" autoFocus={manualCol} required />
+          )}
+          {colonias.length > 1 && !useList && (
+            <button
+              type="button"
+              onClick={() => {
+                setManualCol(false);
+                set('colonia', '');
+              }}
+              className="mt-1 text-[11px] text-sand underline underline-offset-2"
+            >
+              Elegir de la lista
+            </button>
           )}
         </Field>
         <Field label="Ciudad / municipio">
@@ -154,6 +180,14 @@ export function CheckoutForm({ onPlaced, disabled, coupon }: { onPlaced: (o: Pla
               </option>
             ))}
           </Select>
+        </Field>
+        <Field label="Referencias de la vivienda (opcional)" className="col-span-2">
+          <Textarea
+            value={c.references ?? ''}
+            onChange={(e) => set('references', e.target.value.slice(0, 300))}
+            rows={2}
+            placeholder="Ej. casa blanca de dos pisos, portón negro, entre calle Juárez y Morelos"
+          />
         </Field>
       </div>
       {error && <Alert>{error}</Alert>}

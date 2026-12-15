@@ -41,7 +41,7 @@ export function SignUpForm({
         </>
       }
     >
-      {!signupEnabled && <Alert>El registro de cuentas aún no está activo. Mientras tanto puedes rastrear tu pedido con su número y tu correo.</Alert>}
+      {!signupEnabled && <Alert>El registro de cuentas aún no está activo. Mientras tanto puedes rastrear tu pedido con su número.</Alert>}
       {googleEnabled && (
         <>
           <GoogleButton />
