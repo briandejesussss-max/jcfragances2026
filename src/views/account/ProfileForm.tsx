@@ -8,7 +8,7 @@ import { MEXICAN_STATES } from '@/models/domain/address';
 import type { Customer, CustomerProfile } from '@/models/types';
 import { Alert } from '@/views/shared/Alert';
 import { Button } from '@/views/shared/Button';
-import { Field, Input, Select } from '@/views/shared/Field';
+import { Field, Input, Select, Textarea } from '@/views/shared/Field';
 
 const PROVIDER_LABEL: Record<string, string> = { email: 'correo', google: 'Google' };
 
@@ -59,6 +59,9 @@ export function ProfileForm({ profile, email, providers, emailNotifications, ema
         </Field>
         <Field label="Ciudad">
           <Input value={a.city ?? ''} onChange={(e) => setAddr('city', e.target.value)} />
+        </Field>
+        <Field label="Referencias de la vivienda" className="col-span-2">
+          <Textarea value={a.references ?? ''} onChange={(e) => setAddr('references', e.target.value.slice(0, 300))} rows={2} placeholder="Ej. casa blanca, portón negro, entre calle Juárez y Morelos" />
         </Field>
         <Field label="Estado" className="col-span-2">
           <Select value={a.state ?? ''} onChange={(e) => setAddr('state', e.target.value)}>

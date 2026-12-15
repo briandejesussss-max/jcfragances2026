@@ -74,6 +74,7 @@ export function OrderCard({ order: o, account }: { order: Order; account?: { not
         {c.email}
       </div>
       <p className="text-sand">{customerAddress(c)}</p>
+      {c.references && <p className="text-sand">📍 Referencias: {c.references}</p>}
       <div className="space-y-0.5 border-t border-dashed border-cork pt-2">
         {o.items.map((i, k) => (
           <p key={k}>{itemText(i)}</p>

@@ -39,6 +39,27 @@ export async function trackOrder(db: SupabaseClient, number: string, email: stri
   return toOrder(data[0]) as TrackedOrder;
 }
 
+/** Seguimiento rápido solo con el número: estado, paquetería y fechas (sin productos ni montos). */
+export async function trackOrderByNumber(db: SupabaseClient, number: string): Promise<TrackedOrder | null> {
+  const { data, error } = await db.rpc('track_order_status', { p_number: number });
+  if (error || !Array.isArray(data) || !data.length) return null;
+  const r = data[0] as Record<string, unknown>;
+  return {
+    number: String(r.number),
+    status: r.status as TrackedOrder['status'],
+    carrier: (r.carrier as string) ?? '',
+    tracking: (r.tracking as string) ?? '',
+    tracking_url: (r.tracking_url as string) ?? '',
+    created_at: String(r.created_at),
+    events: (r.events as TrackedOrder['events']) ?? [],
+    items: [],
+    total: 0,
+    shipping: 0,
+    discount: 0,
+    limited: true,
+  };
+}
+
 export async function listOrders(db: SupabaseClient, limit = 100): Promise<Order[]> {
   const { data, error } = await db.from('orders').select('*').order('created_at', { ascending: false }).limit(limit);
   if (error) throw new Error(`No se pudieron cargar los pedidos: ${error.message}`);

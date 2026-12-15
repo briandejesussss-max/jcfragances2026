@@ -230,6 +230,8 @@ export interface Customer {
   colonia: string;
   city: string;
   state: string;
+  /** Referencias de la vivienda (color de casa, entre calles…). Opcional. */
+  references?: string;
 }
 
 export interface OrderItem {
@@ -278,7 +280,10 @@ export interface Order {
 export type TrackedOrder = Pick<
   Order,
   'number' | 'status' | 'items' | 'total' | 'shipping' | 'discount' | 'carrier' | 'tracking' | 'tracking_url' | 'created_at' | 'events'
->;
+> & {
+  /** Consulta solo con el número: sin productos ni montos. */
+  limited?: boolean;
+};
 
 export type MovementType = 'ingreso' | 'gasto';
 
