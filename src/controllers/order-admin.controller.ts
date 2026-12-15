@@ -58,6 +58,26 @@ export interface StatusChange {
 }
 
 /**
+ * Guarda la paquetería y la guía sin cambiar la etapa ni avisar al cliente.
+ * Al marcar "Enviado" se usan estos datos. El cliente no ve la guía hasta entonces.
+ */
+export async function setOrderTrackingAction(id: string, input: { carrier?: string; tracking?: string; trackingUrl?: string }): Promise<ActionResult> {
+  return runAction(async () => {
+    const db = await requireAdminAction();
+    const o = await getOrder(db, id);
+    if (!o) throw new UserError('No se pudo leer el pedido');
+    if (o.status === 'cancelado') throw new UserError('El pedido está cancelado');
+    const carrier = String(input.carrier ?? '').trim().slice(0, 60);
+    const tracking = String(input.tracking ?? '').trim().slice(0, 80);
+    if (!carrier || !tracking) throw new UserError('Escribe la paquetería y el número de guía');
+    const url = String(input.trackingUrl ?? '').trim().slice(0, 500);
+    await updateOrder(db, id, { carrier, tracking, tracking_url: /^https?:\/\//.test(url) ? url : null });
+    revalidatePath(ORDERS_PATH);
+    return undefined;
+  });
+}
+
+/**
  * Cambia la etapa del pedido y registra el evento. Al marcarlo pagado descuenta el inventario
  * (lo bajo pedido no descuenta). El ingreso en finanzas lo crea el trigger `orders_to_income`.
  */

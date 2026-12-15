@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserRound } from 'lucide-react';
-import { setOrderDiscountAction, setOrderShippingAction, setOrderStatusAction, type StatusChange } from '@/controllers/order-admin.controller';
+import { setOrderDiscountAction, setOrderShippingAction, setOrderStatusAction, setOrderTrackingAction, type StatusChange } from '@/controllers/order-admin.controller';
 import { formatDate, formatMoney } from '@/lib/utils/format';
 import { whatsappLink } from '@/lib/utils/whatsapp';
 import { canAddNote, canCancel, customerAddress, customerMessage, itemText, nextActions, statusLabel } from '@/models/domain/orders';
@@ -25,9 +25,11 @@ export function OrderCard({ order: o, account }: { order: Order; account?: { not
   const [pending, start] = useTransition();
   const [shipping, setShipping] = useState(String(o.shipping));
   const [discount, setDiscount] = useState(String(o.discount));
-  const [carrier, setCarrier] = useState('');
-  const [tracking, setTracking] = useState('');
-  const [trackingUrl, setTrackingUrl] = useState('');
+  // Se precargan con la guía ya guardada (si la hay)
+  const [carrier, setCarrier] = useState(o.carrier ?? '');
+  const [tracking, setTracking] = useState(o.tracking ?? '');
+  const [trackingUrl, setTrackingUrl] = useState(o.tracking_url ?? '');
+  const guideSaved = carrier === (o.carrier ?? '') && tracking === (o.tracking ?? '') && trackingUrl === (o.tracking_url ?? '');
   const [note, setNote] = useState('');
   const c = o.customer;
   const actions = nextActions(o);
@@ -104,11 +106,22 @@ export function OrderCard({ order: o, account }: { order: Order; account?: { not
           </>
         )}
 
-        {actions.some((a) => a.needsShipping) && (
+        {(actions.some((a) => a.needsShipping) || ['pagado', 'proveedor', 'transito', 'recibido'].includes(o.status)) && (
           <div className="grid grid-cols-2 gap-2">
             <Input placeholder="Paquetería" value={carrier} onChange={(e) => setCarrier(e.target.value)} className="py-1" />
             <Input placeholder="No. de guía" value={tracking} onChange={(e) => setTracking(e.target.value)} className="py-1" />
             <Input placeholder="Link de rastreo (opcional)" value={trackingUrl} onChange={(e) => setTrackingUrl(e.target.value)} className="col-span-2 py-1" />
+            <div className="col-span-2 flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={pending || !carrier.trim() || !tracking.trim() || guideSaved}
+                onClick={() => run(() => setOrderTrackingAction(o.id, { carrier, tracking, trackingUrl }), 'Guía guardada ✓ El pedido sigue en la misma etapa')}
+              >
+                {o.tracking && guideSaved ? 'Guía guardada ✓' : 'Guardar guía'}
+              </Button>
+              <span className="text-[11px] text-drift">El cliente la ve hasta que marques enviado.</span>
+            </div>
           </div>
         )}
 
