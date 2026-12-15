@@ -78,6 +78,9 @@ export const trackingSteps = (items: OrderItem[]): OrderStatus[] =>
     ? ['pendiente_pago', 'pagado', 'proveedor', 'transito', 'recibido', 'enviado', 'entregado']
     : ['pendiente_pago', 'pagado', 'enviado', 'entregado'];
 
+/** El cliente ve la guía solo cuando el pedido ya salió (la tienda puede guardarla antes). */
+export const showGuide = (o: Pick<Order, 'status' | 'tracking'>) => !!o.tracking && (o.status === 'enviado' || o.status === 'entregado');
+
 export const statusLabel = (s: OrderStatus) => ORDER_STATUS_LABEL[s] ?? s;
 
 /** Siguiente acción posible del panel según el estado actual. */

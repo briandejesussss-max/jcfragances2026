@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { BANK } from '@/config/store';
 import { formatClabe, formatDate, formatMoney } from '@/lib/utils/format';
 import { whatsappLink } from '@/lib/utils/whatsapp';
-import { itemText } from '@/models/domain/orders';
+import { itemText, showGuide } from '@/models/domain/orders';
 import type { MyReview, Order, StoreConfig } from '@/models/types';
 import { buttonClass } from '@/views/shared/Button';
 import { cn } from '@/lib/utils/cn';
@@ -85,7 +85,7 @@ export function OrderDetail({ order: o, config, reviews }: { order: Order; confi
 
       <section className="space-y-2 rounded-3xl border border-dashed border-cork p-4 text-sm">
         <p className="text-[11px] uppercase tracking-[0.1em] text-sand">Paquetería</p>
-        {o.tracking ? (
+        {showGuide(o) ? (
           <>
             <p>
               {o.carrier} · Guía <b className="font-medium">{o.tracking}</b>
