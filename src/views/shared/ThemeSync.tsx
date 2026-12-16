@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect } from 'react';
-import { DEFAULT_DESIGN, DESIGN_STORAGE_KEY, PALETTE_STORAGE_KEY } from '@/config/palettes';
+import { DEFAULT_DESIGN, DESIGN_STORAGE_KEY, PALETTE_STORAGE_KEY, designAttrs } from '@/config/palettes';
 
 /**
  * Vuelve a poner en <html> el diseño, los colores y "entrada ya vista" justo después de que
@@ -20,10 +20,12 @@ export function ThemeSync() {
     } catch {
       // sin almacenamiento: se usa lo predeterminado
     }
-    if (d === 'vidrio' || d === 'noir') h.setAttribute('data-design', d);
+    const a = designAttrs(d);
+    if (a.design) h.setAttribute('data-design', a.design);
     else h.removeAttribute('data-design');
-    // Noir tiene sus propios colores: no usa la paleta elegida
-    if (d !== 'noir' && p && p !== 'aurora' && p !== 'vidrio') h.setAttribute('data-palette', p);
+    h.toggleAttribute('data-cine', a.cine);
+    // Noir (y Película) tienen sus propios colores: no usan la paleta elegida
+    if (a.design !== 'noir' && p && p !== 'aurora' && p !== 'vidrio') h.setAttribute('data-palette', p);
     else h.removeAttribute('data-palette');
     if ((window as unknown as { __jfIntroSkip?: boolean }).__jfIntroSkip) h.classList.add('intro-skip');
   }, []);

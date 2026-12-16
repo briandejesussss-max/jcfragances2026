@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Palette } from 'lucide-react';
-import { DESIGN_STORAGE_KEY, DESIGNS, PALETTES, PALETTE_STORAGE_KEY, type DesignKey, type PaletteKey } from '@/config/palettes';
+import { DEFAULT_DESIGN, DESIGN_STORAGE_KEY, DESIGNS, PALETTES, PALETTE_STORAGE_KEY, designAttrs, type DesignKey, type PaletteKey } from '@/config/palettes';
 import { cn } from '@/lib/utils/cn';
 
 const save = (k: string, v: string) => {
@@ -24,23 +24,25 @@ function applyPalette(key: PaletteKey) {
 
 function applyDesign(key: DesignKey) {
   const html = document.documentElement;
-  if (key === 'clasico') html.removeAttribute('data-design');
-  else html.setAttribute('data-design', key);
+  const a = designAttrs(key);
+  if (a.design) html.setAttribute('data-design', a.design);
+  else html.removeAttribute('data-design');
+  html.toggleAttribute('data-cine', a.cine);
   save(DESIGN_STORAGE_KEY, key);
   // Noir usa sus propios colores; al salir de Noir vuelve la paleta guardada
   let saved = '';
   try {
     saved = localStorage.getItem(PALETTE_STORAGE_KEY) || '';
   } catch {}
-  if (key === 'noir' || !saved || saved === 'aurora') html.removeAttribute('data-palette');
+  if (a.design === 'noir' || !saved || saved === 'aurora') html.removeAttribute('data-palette');
   else html.setAttribute('data-palette', saved);
 }
 
-/** Diseño (Vidrio / Clásico / Noir) y colores de la tienda. Se recuerdan en este dispositivo. */
+/** Diseño (Película / Vidrio / Clásico / Noir) y colores de la tienda. Se recuerdan en este dispositivo. */
 export function PaletteSwitcher({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<PaletteKey>('aurora');
-  const [design, setDesign] = useState<DesignKey>('vidrio');
+  const [design, setDesign] = useState<DesignKey>(DEFAULT_DESIGN);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function PaletteSwitcher({ className }: { className?: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lee lo aplicado antes de hidratar
     setCurrent((html.getAttribute('data-palette') as PaletteKey) || 'aurora');
     const d = html.getAttribute('data-design');
-    setDesign(d === 'vidrio' || d === 'noir' ? d : 'clasico');
+    setDesign(html.hasAttribute('data-cine') ? 'pelicula' : d === 'vidrio' || d === 'noir' ? d : 'clasico');
   }, []);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function PaletteSwitcher({ className }: { className?: string }) {
       {open && (
         <div role="menu" className="palette-menu animate-fade-in absolute right-0 top-11 z-50 flex w-60 flex-col gap-1.5 rounded-2xl border border-cork bg-bark p-2.5">
           <p className="px-1 text-[11px] uppercase tracking-[0.1em] text-sand">Diseño</p>
-          <div className="grid grid-cols-3 gap-1 rounded-pill border border-cork p-1" role="radiogroup" aria-label="Diseño">
+          <div className="grid grid-cols-2 gap-1 rounded-2xl border border-cork p-1" role="radiogroup" aria-label="Diseño">
             {DESIGNS.map((d) => (
               <button
                 key={d.key}
@@ -96,8 +98,8 @@ export function PaletteSwitcher({ className }: { className?: string }) {
             ))}
           </div>
           <p className="mt-1.5 px-1 text-[11px] uppercase tracking-[0.1em] text-sand">Colores</p>
-          {design === 'noir' && <p className="px-1 text-[11px] text-drift">Noir usa sus propios colores: negro y las fotos.</p>}
-          {design !== 'noir' && PALETTES.map((p) => (
+          {(design === 'noir' || design === 'pelicula') && <p className="px-1 text-[11px] text-drift">{design === 'noir' ? 'Noir' : 'Película'} usa sus propios colores: negro y las fotos.</p>}
+          {design !== 'noir' && design !== 'pelicula' && PALETTES.map((p) => (
             <button
               key={p.key}
               type="button"

@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { createSupabasePublicClient } from '@/lib/supabase/server';
 import { getUsdRate } from '@/lib/services/exchange-rate';
 import { fragranceSlug } from '@/lib/utils/slug';
-import { getFragrance, listFragranceSummaries } from '@/models/repositories/fragrance.repository';
+import { getFragrance, listFragranceSummaries, listTopSellerIds } from '@/models/repositories/fragrance.repository';
 import { listFragranceReviews, listReviewStats } from '@/models/repositories/review.repository';
 import { getStoreConfig } from '@/models/repositories/store-config.repository';
 import type { Fragrance, FragranceSummary, Review, ReviewStat, StoreConfig } from '@/models/types';
@@ -77,4 +77,27 @@ export async function getFragranceBySlug(slug: string): Promise<Fragrance | null
     fragrances.find((f) => fragranceSlug(f) === raw) ??
     fragrances.find((f) => fragranceSlug({ name: f.name }) === raw);
   return match ? loadFragrance(match.id) : null;
+}
+
+const loadTopSellers = unstable_cache(async () => listTopSellerIds(createSupabasePublicClient(), 12), ['top-sellers-v1'], {
+  tags: [CATALOG_TAG],
+  revalidate: 3600,
+});
+
+/** Ids de los perfumes más pedidos (si falla, lista vacía y la portada usa los destacados). */
+export async function getTopSellerIds(): Promise<string[]> {
+  try {
+    return await loadTopSellers();
+  } catch {
+    return [];
+  }
+}
+
+/** Perfume completo (con pirámide) por id, cacheado como la ficha. */
+export async function getFragranceById(id: string): Promise<Fragrance | null> {
+  try {
+    return await loadFragrance(id);
+  } catch {
+    return null;
+  }
 }
