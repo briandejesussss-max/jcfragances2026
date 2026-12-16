@@ -19,6 +19,7 @@ export const PALETTES = [
 export type PaletteKey = (typeof PALETTES)[number]['key'];
 
 export const DESIGNS = [
+  { key: 'pelicula', label: 'Película', hint: 'Portada de cine a pantalla completa, con animaciones y fondo negro' },
   { key: 'vidrio', label: 'Vidrio', hint: 'Paneles de vidrio sobre la foto del perfume' },
   { key: 'clasico', label: 'Clásico', hint: 'El diseño anterior' },
   { key: 'noir', label: 'Noir', hint: 'Negro de lujo: las fotos ponen el color' },
@@ -26,7 +27,11 @@ export const DESIGNS = [
 
 export type DesignKey = (typeof DESIGNS)[number]['key'];
 
-export const DEFAULT_DESIGN: DesignKey = 'vidrio';
+export const DEFAULT_DESIGN: DesignKey = 'pelicula';
+
+/** "Película" usa la base negra de Noir y agrega la portada de cine (atributo data-cine en <html>). */
+export const designAttrs = (d: string): { design: 'vidrio' | 'noir' | null; cine: boolean } =>
+  d === 'pelicula' ? { design: 'noir', cine: true } : { design: d === 'vidrio' || d === 'noir' ? d : null, cine: false };
 
 export const PALETTE_STORAGE_KEY = 'jf26_palette';
 export const DESIGN_STORAGE_KEY = 'jf26_design';
@@ -47,4 +52,4 @@ export const PALETTE_SOLID: Record<PaletteKey, { bg: string; bg2: string; bark: 
 };
 
 /** Se ejecuta antes de pintar para aplicar diseño y colores guardados sin parpadeo. */
-export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d==='vidrio'||d==='noir')h.setAttribute('data-design',d);if(d!=='noir'&&p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;
+export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d==='pelicula'){h.setAttribute('data-cine','');d='noir'}if(d==='vidrio'||d==='noir')h.setAttribute('data-design',d);if(d!=='noir'&&p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;

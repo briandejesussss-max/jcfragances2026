@@ -115,3 +115,12 @@ html[data-palette='naranja'] {
     }
   }
 }
+
+/* Tema "Película" (html[data-cine], sobre la base negra de Noir): portada de cine en lugar de la de siempre.
+   En los demás temas la portada de cine no se muestra. */
+html:not([data-cine]) .hf-cine {
+  display: none;
+}
+html[data-cine] .home-flow > :is(.hf-greeting, .hf-hero, .hf-statement, .hf-band, .hf-build, .not-vidrio) {
+  display: none;
+}

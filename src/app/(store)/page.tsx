@@ -4,7 +4,12 @@ import { resolveCarousel } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
+import { BuildDecant } from '@/views/store/home/BuildDecant';
 import { CineHome } from '@/views/store/home/cine/CineHome';
+import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
+import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
+import { GradientBand } from '@/views/store/home/GradientBand';
+import { NoirStatement } from '@/views/store/home/NoirStatement';
 import { FinderPromo } from '@/views/store/home/FinderPromo';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
@@ -17,7 +22,7 @@ export const revalidate = 600;
 export default async function HomePage() {
   const { config, fragrances } = await getCatalog();
   const home = config.home;
-  const { ids: carousel } = resolveCarousel(home, fragrances);
+  const { ids: carousel, newIds } = resolveCarousel(home, fragrances);
 
   // Perfume destacado con sus notas: el primero del carrusel que tenga pirámide (se carga completo)
   const topIds = carousel.length ? await getTopSellerIds() : [];
@@ -42,9 +47,29 @@ export default async function HomePage() {
   return (
     <div className="home-flow">
       {carousel.length ? (
-        <div className="hf-cine">
-          <CineHome carouselIds={carousel} topIds={topIds} spotlight={spotlight} />
-        </div>
+        <>
+          {/* Tema "Película": portada de cine. Los demás temas usan su portada de siempre (el CSS muestra solo una). */}
+          <div className="hf-cine">
+            <CineHome carouselIds={carousel} topIds={topIds} spotlight={spotlight} />
+          </div>
+          <div className="hf-greeting">
+            <GlassGreeting />
+          </div>
+          {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
+          <div className="hf-hero vidrio-hero">
+            <FeaturedCarousel ids={carousel} newIds={newIds} />
+            <HomeKpis />
+          </div>
+          <div className="hf-statement">
+            <NoirStatement />
+          </div>
+          <div className="hf-band">
+            <GradientBand />
+          </div>
+          <div className="hf-build">
+            <BuildDecant featuredId={carousel[0]} />
+          </div>
+        </>
       ) : (
         <Hero config={config} fragrances={fragrances} />
       )}

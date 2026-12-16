@@ -47,6 +47,24 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* Títulos propios aunque el tema base (Noir) cambie la letra de h1/h2 */
+.cine .h2,
+.cine .heroTitle,
+.cine .smokeLine {
+  font-family: var(--font-sans);
+  text-transform: none;
+}
+.cine .h2 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+}
+.cine .heroTitle {
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
 /* ───────────── 1) Portada a pantalla completa ───────────── */
 
 .stack {

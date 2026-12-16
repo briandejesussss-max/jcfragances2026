@@ -67,7 +67,7 @@ export function CineHero({ list }: { list: FragranceSummary[] }) {
     <section
       className={s.hero}
       aria-roledescription="carrusel"
-      aria-label="Perfumes destacados"
+      aria-label="Perfumes de portada"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
@@ -88,7 +88,7 @@ export function CineHero({ list }: { list: FragranceSummary[] }) {
             src={x.bgImage || x.image}
             alt=""
             className={k === i ? `${s.heroBg} ${s.heroBgOn}` : s.heroBg}
-            loading={k === 0 ? 'eager' : 'lazy'}
+            loading="lazy"
             fetchPriority={k === 0 ? 'high' : 'auto'}
             decoding="async"
           />
