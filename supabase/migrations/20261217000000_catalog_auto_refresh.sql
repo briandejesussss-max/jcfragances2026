@@ -30,7 +30,7 @@ begin
     url := 'https://jcfragances2026.vercel.app/api/refrescar-catalogo',
     body := '{}'::jsonb,
     headers := '{"Content-Type": "application/json"}'::jsonb,
-    timeout_milliseconds := 5000
+    timeout_milliseconds := 20000
   );
   return null;
 exception when others then
@@ -66,3 +66,16 @@ end;
 $$;
 revoke execute on function public.claim_catalog_refresh() from public;
 grant execute on function public.claim_catalog_refresh() to anon, authenticated;
+
+-- Respaldo: si un aviso se pierde (falla de red), cada 5 minutos se revisa la huella
+-- y solo se avisa a la tienda si hay un cambio sin aplicar.
+create extension if not exists pg_cron;
+select cron.unschedule('refrescar-catalogo') where exists (select 1 from cron.job where jobname = 'refrescar-catalogo');
+select cron.schedule('refrescar-catalogo', '*/5 * * * *', $cron$
+  select net.http_post(
+    url := 'https://jcfragances2026.vercel.app/api/refrescar-catalogo',
+    body := '{}'::jsonb,
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    timeout_milliseconds := 20000
+  ) where exists (select 1 from public.catalog_refresh_state where version is distinct from public.catalog_version());
+$cron$);
