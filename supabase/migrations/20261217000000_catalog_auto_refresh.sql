@@ -49,3 +49,20 @@ drop trigger if exists store_config_notify_store on public.store_config;
 create trigger store_config_notify_store
   after insert or update on public.store_config
   for each statement execute function public.notify_catalog_change();
+
+-- Última huella con la que se refrescó la tienda: así un aviso repetido (o de alguien de fuera)
+-- no vuelve a refrescar si nada cambió.
+create table if not exists public.catalog_refresh_state (id int primary key default 1 check (id = 1), version text not null default '', refreshed_at timestamptz);
+alter table public.catalog_refresh_state enable row level security;
+insert into public.catalog_refresh_state (id, version) values (1, '') on conflict do nothing;
+
+create or replace function public.claim_catalog_refresh()
+returns boolean language plpgsql volatile security definer set search_path = public as $$
+declare v text := public.catalog_version();
+begin
+  update public.catalog_refresh_state set version = v, refreshed_at = now() where id = 1 and version is distinct from v;
+  return found;
+end;
+$$;
+revoke execute on function public.claim_catalog_refresh() from public;
+grant execute on function public.claim_catalog_refresh() to anon, authenticated;
