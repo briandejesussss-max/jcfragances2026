@@ -75,3 +75,10 @@ export async function firstPosition(db: SupabaseClient): Promise<number> {
   const { data } = await db.from('fragrances').select('position').order('position').limit(1).maybeSingle();
   return (data?.position ?? 1) - 1;
 }
+
+/** Perfumes más pedidos (función `top_sellers`): ids en orden, de más a menos piezas. */
+export async function listTopSellerIds(db: SupabaseClient, limit = 10): Promise<string[]> {
+  const { data, error } = await db.rpc('top_sellers', { p_limit: limit });
+  if (error) throw error;
+  return ((data ?? []) as { fragrance_id: string }[]).map((r) => r.fragrance_id).filter(Boolean);
+}

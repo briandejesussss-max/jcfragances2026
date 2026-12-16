@@ -1,17 +1,13 @@
-import { getCatalog } from '@/controllers/catalog.controller';
+import { getCatalog, getFragranceById, getTopSellerIds } from '@/controllers/catalog.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { resolveCarousel } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
-import { BuildDecant } from '@/views/store/home/BuildDecant';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
-import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
+import { CineHome } from '@/views/store/home/cine/CineHome';
 import { FinderPromo } from '@/views/store/home/FinderPromo';
-import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
-import { GradientBand } from '@/views/store/home/GradientBand';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
-import { NoirStatement } from '@/views/store/home/NoirStatement';
 import { RecentlyViewed } from '@/views/store/home/RecentlyViewed';
 import { SocialProof } from '@/views/store/home/SocialProof';
 
@@ -21,7 +17,18 @@ export const revalidate = 600;
 export default async function HomePage() {
   const { config, fragrances } = await getCatalog();
   const home = config.home;
-  const { ids: carousel, newIds } = resolveCarousel(home, fragrances);
+  const { ids: carousel } = resolveCarousel(home, fragrances);
+
+  // Perfume destacado con sus notas: el primero del carrusel que tenga pirámide (se carga completo)
+  const topIds = carousel.length ? await getTopSellerIds() : [];
+  let spotlight = null;
+  for (const id of carousel.slice(0, 4)) {
+    const full = await getFragranceById(id);
+    if (full?.pyramid && (full.pyramid.top?.length || full.pyramid.mid?.length)) {
+      spotlight = full;
+      break;
+    }
+  }
 
   // Fotos de Instagram con su perfume de referencia (si lo tienen)
   const byId = new Map(fragrances.map((f) => [f.id, f]));
@@ -35,25 +42,9 @@ export default async function HomePage() {
   return (
     <div className="home-flow">
       {carousel.length ? (
-        <>
-          <div className="hf-greeting">
-            <GlassGreeting />
-          </div>
-          {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
-          <div className="hf-hero vidrio-hero">
-            <FeaturedCarousel ids={carousel} newIds={newIds} />
-            <HomeKpis />
-          </div>
-          <div className="hf-statement">
-            <NoirStatement />
-          </div>
-          <div className="hf-band">
-            <GradientBand />
-          </div>
-          <div className="hf-build">
-            <BuildDecant featuredId={carousel[0]} />
-          </div>
-        </>
+        <div className="hf-cine">
+          <CineHome carouselIds={carousel} topIds={topIds} spotlight={spotlight} />
+        </div>
       ) : (
         <Hero config={config} fragrances={fragrances} />
       )}
