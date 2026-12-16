@@ -34,7 +34,8 @@ export const designAttrs = (d: string): { design: 'vidrio' | 'noir' | null; cine
   d === 'pelicula' ? { design: 'noir', cine: true } : { design: d === 'vidrio' || d === 'noir' ? d : null, cine: false };
 
 export const PALETTE_STORAGE_KEY = 'jf26_palette';
-export const DESIGN_STORAGE_KEY = 'jf26_design';
+/** v2: al llegar Película como predeterminado, se olvida el tema elegido antes para que todos empiecen en Película. */
+export const DESIGN_STORAGE_KEY = 'jf26_design_v2';
 
 /**
  * Colores sólidos de cada paleta (los del diseño clásico). Con el diseño Vidrio los colores de la
