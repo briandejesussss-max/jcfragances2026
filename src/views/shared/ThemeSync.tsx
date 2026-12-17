@@ -23,8 +23,7 @@ export function ThemeSync() {
     const a = designAttrs(d);
     if (a.design) h.setAttribute('data-design', a.design);
     else h.removeAttribute('data-design');
-    h.toggleAttribute('data-cine', a.cine);
-    // Noir (y Película) tienen sus propios colores: no usan la paleta elegida
+    // Noir tiene sus propios colores: no usan la paleta elegida
     if (a.design !== 'noir' && p && p !== 'aurora' && p !== 'vidrio') h.setAttribute('data-palette', p);
     else h.removeAttribute('data-palette');
     if ((window as unknown as { __jfIntroSkip?: boolean }).__jfIntroSkip) h.classList.add('intro-skip');
