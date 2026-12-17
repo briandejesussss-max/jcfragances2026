@@ -1,11 +1,10 @@
-import { getCatalog, getFragranceById, getTopSellerIds } from '@/controllers/catalog.controller';
+import { getCatalog } from '@/controllers/catalog.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { resolveCarousel } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
 import { BuildDecant } from '@/views/store/home/BuildDecant';
-import { CineHome } from '@/views/store/home/cine/CineHome';
 import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
 import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
 import { GradientBand } from '@/views/store/home/GradientBand';
@@ -24,17 +23,6 @@ export default async function HomePage() {
   const home = config.home;
   const { ids: carousel, newIds } = resolveCarousel(home, fragrances);
 
-  // Perfume destacado con sus notas: el primero del carrusel que tenga pirámide (se carga completo)
-  const topIds = carousel.length ? await getTopSellerIds() : [];
-  let spotlight = null;
-  for (const id of carousel.slice(0, 4)) {
-    const full = await getFragranceById(id);
-    if (full?.pyramid && (full.pyramid.top?.length || full.pyramid.mid?.length)) {
-      spotlight = full;
-      break;
-    }
-  }
-
   // Fotos de Instagram con su perfume de referencia (si lo tienen)
   const byId = new Map(fragrances.map((f) => [f.id, f]));
   const gallery = (home?.instagram ?? []).map((p) => {
@@ -48,10 +36,6 @@ export default async function HomePage() {
     <div className="home-flow">
       {carousel.length ? (
         <>
-          {/* Tema "Película": portada de cine. Los demás temas usan su portada de siempre (el CSS muestra solo una). */}
-          <div className="hf-cine">
-            <CineHome carouselIds={carousel} topIds={topIds} spotlight={spotlight} />
-          </div>
           <div className="hf-greeting">
             <GlassGreeting />
           </div>
