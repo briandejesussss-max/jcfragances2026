@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { logout } from '@/controllers/auth.controller';
-import { PaletteSwitcher } from '@/views/shared/PaletteSwitcher';
 import { ToastProvider } from '@/views/shared/Toast';
 import { AdminNav } from './AdminNav';
 
@@ -17,7 +16,6 @@ export function AdminShell({ email, badges, children }: { email: string; badges?
               <p className="truncate text-[11px] text-drift">{email}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <PaletteSwitcher />
               <Link href="/" target="_blank" aria-label="Ver tienda" className="flex items-center gap-1 rounded-pill border border-cork px-3 py-1.5 text-[11px] uppercase text-sand hover:text-cream">
                 <ExternalLink className="size-3.5" /> <span className="hidden sm:inline">Ver tienda</span>
               </Link>

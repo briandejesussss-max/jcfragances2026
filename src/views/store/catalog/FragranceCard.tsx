@@ -8,14 +8,16 @@ import { cn } from '@/lib/utils/cn';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { inspirationTitle } from '@/models/domain/inspiration';
 import { profileOf } from '@/models/domain/profile';
-import type { FragranceSummary } from '@/models/types';
+import { minSizePrice } from '@/models/domain/sizes';
+import type { Fragrance, FragranceSummary } from '@/models/types';
 import { useStore } from '../state/StoreProvider';
 import { OfferBadge } from './OfferBadge';
 import { SizeButtons } from './SizeButtons';
 import styles from './FragranceCard.module.css';
 
 export function FragranceCard({ fragrance: f, priority = false }: { fragrance: FragranceSummary; priority?: boolean }) {
-  const { shelf, toggleShelf, reviewStats } = useStore();
+  const { shelf, toggleShelf, reviewStats, sizes, price } = useStore();
+  const from = minSizePrice(sizes.filter((s) => s.kind === 'decant'), f as Fragrance);
   const stat = reviewStats[f.id];
   const inShelf = shelf.includes(f.id);
   const href = `/perfume/${fragranceSlug(f)}`;
@@ -24,6 +26,12 @@ export function FragranceCard({ fragrance: f, priority = false }: { fragrance: F
     <article className={cn(styles.card, 'aurora-card flex flex-col justify-between overflow-hidden rounded-[20px] border border-cork bg-umber')}>
       <div>
         <Link href={href} className={cn(styles.stage, 'aurora-stage card-photo relative block h-48 border-b border-dashed border-cork sm:h-52')}>
+          {/* Brillo del color del frasco: una copia borrosa de la misma foto */}
+          {f.image && (
+            <span className="at-glow" aria-hidden="true">
+              <SmartImage src={f.image} alt="" fill sizes="(max-width: 640px) 50vw, 25vw" className="object-contain" />
+            </span>
+          )}
           <SmartImage
             src={f.image || PLACEHOLDER_IMAGE(f.name)}
             alt={`${f.brand} ${f.name}`}
@@ -64,6 +72,11 @@ export function FragranceCard({ fragrance: f, priority = false }: { fragrance: F
           {f.inspiration?.name && (
             <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ember">
               <Sparkles className="size-3 shrink-0" /> <span className="truncate">Inspirado en {inspirationTitle(f.inspiration, ' ')}</span>
+            </p>
+          )}
+          {from > 0 && (
+            <p className="at-desde">
+              {f.comingSoon ? 'Próximamente' : 'Decant desde'} <b>{price(from)}</b>
             </p>
           )}
           <p className="card-notes mt-1 line-clamp-2 text-[11px] leading-relaxed text-sand">

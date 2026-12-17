@@ -13,6 +13,7 @@ import {
   stockNotices,
 } from '@/models/domain/sizes';
 import type { Fragrance, FragranceSummary } from '@/models/types';
+import { Vial } from '../home/AtelierHome';
 import { useStore } from '../state/StoreProvider';
 import { bottleOnDemandLink, comingSoonLink, sizeOnDemandLink } from '../whatsapp-messages';
 
@@ -48,24 +49,31 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
   const reserved = reservedFor(cart, f as Fragrance, sizes);
   const notices = stockNotices(f as Fragrance, sizes, config.lowMlThreshold, reserved);
 
-  const buttons = sellableKeys(sizes).map((key) => {
+  const buttons = sellableKeys(sizes).map((key, n) => {
     // Sin contar la bolsa: si la presentación no está a la venta (agotada o N/D) no se muestra hasta que se reactive
     const avail = sizeState(f as Fragrance, key, sizes);
     if (avail.hidden || !avail.ok) return null;
     const st = sizeState(f as Fragrance, key, sizes, reserved);
     const label = presentationLabel(sizes, f as Fragrance, key, large);
+    // Ficha: cada tamaño con su frasquito (más alto entre más mililitros)
+    const vial = large ? (
+      <span className="at-vw">
+        <Vial h={[34, 42, 52, 58][Math.min(n, 3)]} bottle={sizes.find((s) => s.key === key)?.kind !== 'decant'} />
+      </span>
+    ) : null;
     const base = cn(
-      'flex flex-col items-center justify-center rounded-xl border text-center transition',
+      'at-size flex flex-col items-center justify-center rounded-xl border text-center transition',
       large ? 'gap-1 p-2.5' : 'gap-0.5 p-1.5',
     );
     const labelCls = cn('uppercase tracking-[0.06em]', large ? 'text-[11px]' : 'text-[11px]');
-    const priceCls = cn('font-medium', large ? 'text-sm' : 'text-xs');
+    const priceCls = cn('at-price font-medium', large ? 'text-sm' : 'text-xs');
 
     if (st.onDemand) {
       const bottleNoDb = key === BOTTLE && st.noPrice;
       const href = st.noPrice ? (key === BOTTLE ? bottleOnDemandLink(config, f, '') : sizeOnDemandLink(config, sizes, f, key)) : null;
       const content = (
         <>
+          {vial}
           <span className={labelCls}>{label}</span>
           <span className={priceCls}>
             {st.noPrice ? 'Cotizar' : price(st.price)}
@@ -95,6 +103,7 @@ export function SizeButtons({ fragrance: f, large = false, showStock = false }: 
         onClick={() => addToCart(f.id, key)}
         className={cn(base, st.ok ? 'border-cork bg-walnut/60 hover:border-sand' : 'cursor-not-allowed border-cork/50 opacity-35')}
       >
+        {vial}
         <span className={cn(labelCls, 'text-sand')}>{label}</span>
         {st.ok && st.listPrice ? (
           <span className={cn(priceCls, 'leading-tight')}>

@@ -31,28 +31,29 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
   return (
     <article className="pb-16">
       <AmbientImage src={bg || undefined} fallback={f.image} />
-      <div className={cn(styles.stage, 'border-b border-dashed border-cork')}>
-        {bg ? (
-          <div className={cn(styles.photo, 'pdp-photo')} style={{ backgroundImage: cssUrl(bg) }} aria-hidden="true" />
-        ) : (
-          f.image && <div className={cn(styles.backdrop, 'pdp-photo')} style={{ backgroundImage: cssUrl(f.image) }} aria-hidden="true" />
-        )}
-        <div className="mx-auto max-w-5xl px-4 pb-8 pt-5">
+      {bg ? (
+        <div className="pdp-atelier mx-auto max-w-5xl px-4 pb-6 pt-5">
           <div className="flex items-center justify-between gap-3">
             <Link href="/#catalogo" className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-sand hover:text-cream">
               <ArrowLeft className="size-4" /> Catálogo
             </Link>
             <ProductActions fragrance={f} />
           </div>
-          <div className="mt-4 grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="relative mx-auto h-72 w-full max-w-xs sm:h-96">
-              <SmartImage src={f.image || PLACEHOLDER_IMAGE(f.name)} alt={`${f.brand} ${f.name}`} fill priority sizes="(max-width: 640px) 80vw, 40vw" className={cn(styles.bottle, 'object-contain')} />
+          <div className="pdp-grid mt-4">
+            <div className="pdp-ventana">
+              <SmartImage src={bg} alt={`${f.brand} ${f.name}`} fill priority sizes="(min-width: 900px) 55vw, 100vw" className="object-cover" />
+              <div className="pdp-titulo">
+                <p className="pdp-casa">{f.brand}</p>
+                <h1 className="pdp-nombre">{f.name}</h1>
+              </div>
             </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-ember">{f.brand}</p>
-              <h1 className="mt-2 text-[clamp(2rem,7vw,3.4rem)]">{f.name}</h1>
-              <OfferBadge fragrance={f} withEnd className="mt-3" />
-              <div className="mt-5 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.06em]">
+            <div className="min-w-0">
+              <div className="pdp-solo-pc">
+                <p className="pdp-casa">{f.brand}</p>
+                <p className="pdp-grande">{f.name}</p>
+              </div>
+              <OfferBadge fragrance={f} withEnd />
+              <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.06em]">
                 <Chip>
                   <Clock className="size-3.5" /> {p.duracion}
                 </Chip>
@@ -76,7 +77,61 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
             </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className={cn(styles.stage, 'border-b border-dashed border-cork')}>
+          {bg ? (
+            <div className={cn(styles.photo, 'pdp-photo')} style={{ backgroundImage: cssUrl(bg) }} aria-hidden="true" />
+          ) : (
+            f.image && <div className={cn(styles.backdrop, 'pdp-photo')} style={{ backgroundImage: cssUrl(f.image) }} aria-hidden="true" />
+          )}
+          <div className="mx-auto max-w-5xl px-4 pb-8 pt-5">
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/#catalogo" className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-sand hover:text-cream">
+                <ArrowLeft className="size-4" /> Catálogo
+              </Link>
+              <ProductActions fragrance={f} />
+            </div>
+            <div className="mt-4 grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <div className="relative mx-auto h-72 w-full max-w-xs sm:h-96">
+                <SmartImage
+                  src={f.image || PLACEHOLDER_IMAGE(f.name)}
+                  alt={`${f.brand} ${f.name}`}
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 80vw, 40vw"
+                  className={cn(styles.bottle, 'object-contain')}
+                />
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-[0.14em] text-ember">{f.brand}</p>
+                <h1 className="mt-2 text-[clamp(2rem,7vw,3.4rem)]">{f.name}</h1>
+                <OfferBadge fragrance={f} withEnd className="mt-3" />
+                <div className="mt-5 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.06em]">
+                  <Chip>
+                    <Clock className="size-3.5" /> {p.duracion}
+                  </Chip>
+                  <Chip>
+                    <Wind className="size-3.5" /> Estela {p.estela}
+                  </Chip>
+                  {summary.count > 0 ? (
+                    <a href="#resenas" className="inline-flex items-center gap-1.5 rounded-full border border-ember/60 bg-walnut/60 px-3 py-1.5 hover:border-ember">
+                      <Star className="size-3.5 fill-ember text-ember" /> {summary.average.toFixed(1)} · {summary.count} {summary.count === 1 ? 'reseña' : 'reseñas'}
+                    </a>
+                  ) : (
+                    <Chip>
+                      <Star className="size-3.5" /> {p.rating}
+                    </Chip>
+                  )}
+                  <Chip>{f.concentration || 'EDP'}</Chip>
+                  {f.gender && <Chip>{f.gender}</Chip>}
+                </div>
+                {f.inspiration?.name && <InspirationCard inspiration={f.inspiration} />}
+                <p className="mt-4 text-[11px] text-drift sm:hidden">← Desliza a los lados para ver otro perfume →</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mx-auto mt-6 grid max-w-5xl gap-4 px-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0">
@@ -92,8 +147,16 @@ export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; r
                   </div>
                 ),
               },
-              { id: 'veredicto', label: 'Radiografía', content: <CommunityProfile fragrance={f} /> },
-              { id: 'resenas', label: summary.count ? `Reseñas (${summary.count})` : 'Reseñas', content: <CustomerReviews fragranceId={f.id} reviews={reviews} /> },
+              {
+                id: 'veredicto',
+                label: 'Radiografía',
+                content: <CommunityProfile fragrance={f} />,
+              },
+              {
+                id: 'resenas',
+                label: summary.count ? `Reseñas (${summary.count})` : 'Reseñas',
+                content: <CustomerReviews fragranceId={f.id} reviews={reviews} />,
+              },
             ]}
           />
         </div>

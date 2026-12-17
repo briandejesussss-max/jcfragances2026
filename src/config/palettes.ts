@@ -26,11 +26,12 @@ export const DESIGNS = [
 
 export type DesignKey = (typeof DESIGNS)[number]['key'];
 
-export const DEFAULT_DESIGN: DesignKey = 'vidrio';
+/** Desde dic. 2026 la tienda tiene un solo diseño (negro de lujo con letra de perfumería): siempre "noir". */
+export const DEFAULT_DESIGN: DesignKey = 'noir';
 
 /** Atributo data-design para un tema guardado; uno desconocido (p. ej. el retirado "Película") usa el predeterminado. */
-export const designAttrs = (d: string): { design: 'vidrio' | 'noir' | null } =>
-  ({ design: d === 'clasico' ? null : d === 'noir' ? 'noir' : 'vidrio' });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- se conserva la firma; ya no hay temas a elegir
+export const designAttrs = (_d: string): { design: 'vidrio' | 'noir' | null } => ({ design: 'noir' });
 
 export const PALETTE_STORAGE_KEY = 'jf26_palette';
 /** v2: se reinició una vez el tema guardado (diciembre 2026). */
@@ -52,4 +53,5 @@ export const PALETTE_SOLID: Record<PaletteKey, { bg: string; bg2: string; bark: 
 };
 
 /** Se ejecuta antes de pintar para aplicar diseño y colores guardados sin parpadeo. */
-export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement,d='${DEFAULT_DESIGN}',p='';try{d=localStorage.getItem('${DESIGN_STORAGE_KEY}')||d;p=localStorage.getItem('${PALETTE_STORAGE_KEY}')||''}catch(e){}if(d!=='clasico'&&d!=='noir')d='vidrio';if(d==='vidrio'||d==='noir')h.setAttribute('data-design',d);if(d!=='noir'&&p&&p!=='aurora'&&p!=='vidrio')h.setAttribute('data-palette',p)})()`;
+/** Se ejecuta antes de pintar: un solo diseño, sin paleta. */
+export const PALETTE_BOOT_SCRIPT = `(function(){var h=document.documentElement;h.setAttribute('data-design','noir');h.removeAttribute('data-palette')})()`;
