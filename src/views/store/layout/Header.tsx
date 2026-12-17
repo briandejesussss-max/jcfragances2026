@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Search, ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
-import { PaletteSwitcher } from '@/views/shared/PaletteSwitcher';
 import { AccountButton } from './AccountButton';
 import { openSearch } from './QuickSearch';
 import { useStore } from '../state/StoreProvider';
@@ -73,7 +72,6 @@ export function Header() {
             Buscar
             <kbd className="ml-1 rounded border border-cork px-1 font-mono text-[10px] normal-case text-drift">/</kbd>
           </button>
-          <PaletteSwitcher />
           {/* En celular, Cuenta y Bolsa viven en la barra de pestañas de abajo */}
           <span className="hidden md:contents">
             <AccountButton />

@@ -2,18 +2,12 @@ import { getCatalog } from '@/controllers/catalog.controller';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { resolveCarousel } from '@/models/domain/home';
 import { Catalog } from '@/views/store/catalog/Catalog';
+import { AtelierHero, DecantGuide, TrustLine } from '@/views/store/home/AtelierHome';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
-import { BuildDecant } from '@/views/store/home/BuildDecant';
-import { FeaturedCarousel } from '@/views/store/home/FeaturedCarousel';
-import { GlassGreeting, HomeKpis } from '@/views/store/home/GlassHome';
-import { GradientBand } from '@/views/store/home/GradientBand';
-import { NoirStatement } from '@/views/store/home/NoirStatement';
-import { FinderPromo } from '@/views/store/home/FinderPromo';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
 import { RecentlyViewed } from '@/views/store/home/RecentlyViewed';
-import { SocialProof } from '@/views/store/home/SocialProof';
 
 // Página estática regenerada en segundo plano (ISR); el panel la invalida al guardar cambios.
 export const revalidate = 600;
@@ -30,36 +24,13 @@ export default async function HomePage() {
     return { image: p.image, link: p.link, caption: p.caption, fragrance: f ? { name: f.name, brand: f.brand, href: `/perfume/${fragranceSlug(f)}` } : undefined };
   });
 
-  // En "Vidrio" las secciones se reacomodan con CSS (order): familias y ocasiones juntas y el catálogo más arriba.
-  // En "Clásico" se ven en este mismo orden de siempre.
   return (
     <div className="home-flow">
-      {carousel.length ? (
-        <>
-          <div className="hf-greeting">
-            <GlassGreeting />
-          </div>
-          {/* En "Vidrio" el carrusel y las tarjetas de datos van lado a lado */}
-          <div className="hf-hero vidrio-hero">
-            <FeaturedCarousel ids={carousel} newIds={newIds} />
-            <HomeKpis />
-          </div>
-          <div className="hf-statement">
-            <NoirStatement />
-          </div>
-          <div className="hf-band">
-            <GradientBand />
-          </div>
-          <div className="hf-build">
-            <BuildDecant featuredId={carousel[0]} />
-          </div>
-        </>
-      ) : (
-        <Hero config={config} fragrances={fragrances} />
-      )}
-      <div className="not-vidrio">
-        <SocialProof />
-        <FinderPromo />
+      {carousel.length ? <AtelierHero ids={carousel} newIds={newIds} /> : <Hero config={config} fragrances={fragrances} />}
+      <TrustLine />
+      <DecantGuide />
+      <div className="hf-catalog">
+        <Catalog />
       </div>
       <div className="hf-recent">
         <RecentlyViewed />
@@ -69,9 +40,6 @@ export default async function HomePage() {
       </div>
       <div className="hf-brands">
         <BrandsCarousel />
-      </div>
-      <div className="hf-catalog">
-        <Catalog />
       </div>
       <div className="hf-instagram">
         <InstagramGallery photos={gallery} handle={config.instagram} url={config.instagramUrl ?? ''} moreUrl={home?.instagramMoreUrl} />
