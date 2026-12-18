@@ -1,41 +1,15 @@
 'use client';
 
-import { PALETTE_SOLID, type PaletteKey } from '@/config/palettes';
-import { inspirationBrands, inspirationRefs, inspirationTitle, similarityOf } from '@/models/domain/inspiration';
+import { FAMILY_BY_KEY, familyScores, plain, type FamilyKey } from '@/models/domain/families';
+import { inspirationRefs, inspirationTitle, similarityOf } from '@/models/domain/inspiration';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { profileOf } from '@/models/domain/profile';
 import { guessImage, pyramidFor } from '@/models/domain/pyramid';
 import { sellableKeys, sizeLabel } from '@/models/domain/sizes';
-import type { Fragrance, Inspiration, SizeConfig, StoreConfig } from '@/models/types';
+import type { Fragrance, SizeConfig, StoreConfig } from '@/models/types';
 
-/** Genera la ficha olfativa descargable (PNG 1080×1350) en un <canvas>, con la paleta de la tienda. */
+/** Genera la ficha olfativa descargable (PNG 1080×1350) en un <canvas>, al estilo de una ficha de Fragrantica. */
 
-/** Colores café (los de siempre); se reemplazan por los de la paleta activa al generar la ficha. */
-const CAFE = { bg: '#100904', bg2: '#1a0f08', bark: '#382416', cork: '#40372e', sand: '#c8b8a2', cream: '#ffedd7', ember: '#dc5000' };
-type Palette = typeof CAFE;
-
-/** Lee la paleta que tiene puesta la página (OLED, medianoche, blanco, grafito o café). */
-function activePalette(): Palette {
-  // Diseño Vidrio: en pantalla los colores son translúcidos; la ficha usa los sólidos de la paleta elegida
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-design') === 'vidrio')
-    return PALETTE_SOLID[(document.documentElement.getAttribute('data-palette') as PaletteKey) || 'aurora'] ?? PALETTE_SOLID.aurora;
-  try {
-    const css = getComputedStyle(document.documentElement);
-    const v = (name: string, fallback: string) => css.getPropertyValue(`--color-${name}`).trim() || fallback;
-    return { bg: v('walnut', CAFE.bg), bg2: v('umber', CAFE.bg2), bark: v('bark', CAFE.bark), cork: v('cork', CAFE.cork), sand: v('sand', CAFE.sand), cream: v('cream', CAFE.cream), ember: v('ember', CAFE.ember) };
-  } catch {
-    return CAFE;
-  }
-}
-
-/** "#382416" + 0.6 → "rgba(56,36,22,0.6)" */
-function alpha(hex: string, a: number): string {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
-  const n = parseInt(full, 16);
-  if (Number.isNaN(n)) return hex;
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-}
 const FONT = 'Inter, "Helvetica Neue", Arial, sans-serif';
 
 async function blobImage(url: string): Promise<HTMLImageElement | null> {
@@ -101,7 +75,6 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   return lines;
 }
 
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 /** Recorta el texto con "…" para que quepa en el ancho dado (medido con la fuente actual). */
 function fitWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
@@ -122,313 +95,395 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, 
   return fitWidth(ctx, text, maxWidth);
 }
 
-/** Mini tarjeta "Inspirado en": miniatura del original (o un frasco), nombre y qué tan parecido es. */
-/** Alto de la mini tarjeta "Inspirado en": los híbridos usan un poco más (miniaturas en fila y nombre en 2 renglones). */
-const inspirationCardHeight = (insp: Inspiration) => (inspirationRefs(insp).length > 1 ? 104 : 84);
 
-async function drawInspiration(ctx: CanvasRenderingContext2D, C: Palette, insp: Inspiration, x: number, y: number, w: number, h: number) {
-  const sim = similarityOf(insp.similarity);
-  const refs = inspirationRefs(insp).slice(0, 4);
-  const hybrid = refs.length > 1;
-  ctx.fillStyle = alpha(C.bg, 0.72);
-  roundRect(ctx, x, y, w, h, 18);
-  ctx.fill();
-  ctx.strokeStyle = C.cork;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+const INK = { bg: '#070707', panel: 'rgba(242,235,221,0.05)', line: 'rgba(242,235,221,0.12)', ivory: '#f2ebdd', muted: '#a39a8a', gold: '#c9a45c' };
 
-  // Miniaturas: un original = cuadro; híbrido = una al lado de otra (frasco completo, sin recortar)
-  const th = h - 18;
-  const tw = hybrid ? 50 : th;
-  const gap = 5;
-  const tx = x + 9;
-  const ty = y + 9;
-  const thumbs = await Promise.all(refs.map((r) => loadImage(r.image)));
-  refs.forEach((_, k) => {
-    const cx = tx + k * (tw + gap);
-    ctx.save();
-    roundRect(ctx, cx, ty, tw, th, 12);
-    ctx.fillStyle = C.bark;
-    ctx.fill();
-    ctx.clip();
-    const img = thumbs[k];
-    if (img) {
-      const pad = 5;
-      const sc = Math.min((tw - pad * 2) / img.width, (th - pad * 2) / img.height);
-      ctx.drawImage(img, cx + (tw - img.width * sc) / 2, ty + (th - img.height * sc) / 2, img.width * sc, img.height * sc);
-    } else {
-      ctx.textAlign = 'center';
-      ctx.font = `${Math.round(Math.min(tw, th) * 0.5)}px ${FONT}`;
-      ctx.fillText('🧴', cx + tw / 2, ty + th / 2 + Math.min(tw, th) * 0.18);
-    }
-    ctx.restore();
-  });
+/** Nombre corto de cada familia, como los "acordes principales" de Fragrantica. */
+const ACCORD: Record<FamilyKey, string> = {
+  frescos: 'cítrico',
+  aromaticos: 'aromático',
+  dulces: 'dulce',
+  amaderados: 'amaderado',
+  especiados: 'especiado',
+  ambarados: 'ambarado',
+  oud: 'oud y cuero',
+  florales: 'floral',
+  frutales: 'afrutado',
+  limpios: 'almizclado',
+};
 
-  const left = tx + refs.length * (tw + gap) + 9;
-  const maxW = x + w - left - 12;
-  const fit = (text: string) => {
-    let t = text;
-    while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2) + '…';
-    return t;
-  };
-  ctx.textAlign = 'left';
-  ctx.fillStyle = C.ember;
-  ctx.font = `500 13px ${FONT}`;
-  ctx.fillText(hybrid ? `✨ HÍBRIDO · INSPIRADO EN ${refs.length}` : '✨ INSPIRADO EN', left, y + 26);
+const GENDER: Record<string, string> = { masculino: 'PARA HOMBRE', hombre: 'PARA HOMBRE', femenino: 'PARA MUJER', mujer: 'PARA MUJER' };
+const genderLine = (g: string | undefined) => GENDER[plain(g || '').trim()] ?? 'PARA HOMBRES Y MUJERES';
 
-  ctx.fillStyle = C.cream;
-  ctx.font = `500 ${hybrid ? 18 : 20}px ${FONT}`;
-  let lineY = y + 52;
-  const lines = hybrid ? wrap(ctx, inspirationTitle(insp), maxW) : [inspirationTitle(insp)];
-  const shown = lines.slice(0, 2);
-  if (lines.length > 2) shown[1] = `${shown[1]} …`;
-  shown.forEach((ln, k) => {
-    ctx.fillText(fit(ln), left, lineY);
-    if (k < shown.length - 1) lineY += 22;
-  });
-
-  const dotsY = lineY + (hybrid ? 22 : 18);
-  let dx = left;
-  for (let n = 1; n <= 3; n++) {
-    ctx.fillStyle = n <= sim.dots ? C.ember : C.cork;
-    ctx.beginPath();
-    ctx.arc(dx + 4, dotsY - 5, 4, 0, Math.PI * 2);
-    ctx.fill();
-    dx += 13;
+/** Fuente real que cargó la página (next/font le pone otro nombre); si no está, una de respaldo. */
+function cssFont(name: string, fallback: string) {
+  try {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  } catch {
+    return fallback;
   }
-  ctx.fillStyle = C.sand;
-  ctx.font = `400 15px ${FONT}`;
-  // En híbridos, después del parecido van las casas: "Similar · Escentric Molecules · Nishane"
-  let line = hybrid && inspirationBrands(insp) ? `${sim.label} · ${inspirationBrands(insp)}` : sim.label;
-  while (ctx.measureText(line).width > x + w - (dx + 6) - 12 && line.length > 4) line = line.slice(0, -2) + '…';
-  ctx.fillText(line, dx + 6, dotsY);
+}
+
+/** Color dominante del frasco (los píxeles más saturados pesan más). */
+function bottleTint(img: HTMLImageElement | null): [number, number, number] {
+  if (!img) return [201, 164, 92];
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 24;
+    const x = c.getContext('2d')!;
+    x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data;
+    let r = 0, g = 0, b = 0, w = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]);
+      const mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      const k = (mx - mn) / 255 + 0.05;
+      r += d[i] * k;
+      g += d[i + 1] * k;
+      b += d[i + 2] * k;
+      w += k;
+    }
+    if (!w) return [201, 164, 92];
+    const lift = (v: number) => Math.min(255, Math.round(v / w + 30));
+    return [lift(r), lift(g), lift(b)];
+  } catch {
+    return [201, 164, 92];
+  }
+}
+
+const luminance = (hex: string) => {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+};
+
+/** Qué tanto va de día o de noche, leído de la ocasión y el clima que ya tiene el perfume. */
+function dayShare(ocasion: string, clima: string) {
+  const t = plain(`${ocasion} ${clima}`);
+  let day = 1;
+  let night = 1;
+  for (const w of ['dia', 'diario', 'oficina', 'trabajo', 'playa', 'vacaciones', 'casual', 'gimnasio', 'verano', 'primavera']) if (t.includes(w)) day++;
+  for (const w of ['noche', 'cita', 'evento', 'fiesta', 'gala', 'antro', 'invierno', 'otono']) if (t.includes(w)) night++;
+  return Math.min(0.85, Math.max(0.15, day / (day + night)));
+}
+
+/** Qué tan bien va en cada estación (1 = ideal), leído del campo Clima. */
+function seasonWeights(clima: string) {
+  const t = plain(clima);
+  const all = /todo el ano|todas/.test(t);
+  return [
+    { k: 'invierno', label: 'Invierno', icon: '❄️' },
+    { k: 'primavera', label: 'Primavera', icon: '🌸' },
+    { k: 'verano', label: 'Verano', icon: '☀️' },
+    { k: 'otono', label: 'Otoño', icon: '🍂' },
+  ].map((s) => ({ ...s, w: t.includes(s.k) ? 1 : all ? 0.8 : 0.28 }));
 }
 
 export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes: SizeConfig[], formatPrice: (n: number) => string): Promise<Blob> {
-  const C = activePalette();
   const W = 1080;
-  const H = 1350;
+  // Se dibuja en un lienzo alto y al final se recorta a lo que ocupó (mínimo 1080×1350, formato de Instagram)
+  const H = 2600;
+  const M = 60;
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext('2d');
   if (!ctx) throw new Error('Canvas no disponible');
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, C.bg2);
-  bg.addColorStop(1, C.bg);
-  ctx.fillStyle = bg;
+  const SERIF = cssFont('--font-serif', 'Georgia, serif');
+  const SANS = cssFont('--font-noir', FONT);
+  try {
+    await Promise.all([document.fonts.load(`500 80px ${SERIF}`), document.fonts.load(`400 20px ${SANS}`), document.fonts.load(`500 20px ${SANS}`)]);
+  } catch {
+    /* sin fuentes web: se usan las de respaldo */
+  }
+  const sans = (w: number, px: number) => `${w} ${px}px ${SANS}`;
+  const serif = (px: number) => `500 ${px}px ${SERIF}`;
+
+  const prof = profileOf(f);
+  const bottle = await loadImage(f.image);
+  const [tr, tg, tb] = bottleTint(bottle);
+  const tint = (a: number) => `rgba(${tr},${tg},${tb},${a})`;
+
+  // Fondo negro con un halo del color del frasco
+  ctx.fillStyle = INK.bg;
+  ctx.fillRect(0, 0, W, H);
+  const halo = ctx.createRadialGradient(260, 520, 10, 260, 520, 520);
+  halo.addColorStop(0, tint(0.32));
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo;
   ctx.fillRect(0, 0, W, H);
 
-  const glow = ctx.createRadialGradient(270, 340, 20, 270, 340, 340);
-  glow.addColorStop(0, alpha(C.ember, 0.22));
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, 700);
-
-  ctx.strokeStyle = C.cork;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([10, 8]);
-  roundRect(ctx, 32, 32, W - 64, H - 64, 34);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
+  // Barra superior
+  ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  ctx.fillStyle = C.cream;
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillText((config.name || 'JS FRAGANCES').toUpperCase(), 72, 92);
+  ctx.fillStyle = INK.ivory;
+  ctx.font = sans(500, 20);
+  ctx.fillText((config.name || 'JS FRAGANCES').toUpperCase(), M, 72);
   ctx.textAlign = 'right';
-  ctx.fillStyle = C.sand;
-  ctx.font = `500 18px ${FONT}`;
-  ctx.fillText('FICHA OLFATIVA • DECANTS & BOTELLAS', W - 72, 92);
+  ctx.fillStyle = INK.muted;
+  ctx.font = sans(400, 18);
+  ctx.fillText('Ficha olfativa', W - M, 72);
+  ctx.fillStyle = INK.line;
+  ctx.fillRect(M, 92, W - 2 * M, 1);
 
-  // Frasco
-  ctx.fillStyle = alpha(C.bark, 0.45);
-  roundRect(ctx, 72, 150, 370, 420, 28);
+  // Encabezado: CASA • PARA QUIÉN, nombre grande y concentración
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK.gold;
+  ctx.font = sans(500, 21);
+  ctx.fillText([f.brand?.trim().toUpperCase(), genderLine(f.gender)].filter(Boolean).join('  •  '), W / 2, 146);
+  ctx.fillStyle = INK.ivory;
+  let nameSize = 88;
+  ctx.font = serif(nameSize);
+  // Sin el tamaño que algunos traen en el nombre ("PISEGOKU -50 ml")
+  const name = (f.name || 'Fragancia').replace(/\s*-?\s*\d+\s*ml$/i, '').trim();
+  while (nameSize > 60 && ctx.measureText(name).width > W - 2 * M) ctx.font = serif((nameSize -= 2));
+  const nameLines = ctx.measureText(name).width > W - 2 * M ? wrap(ctx, name, W - 2 * M).slice(0, 2) : [name];
+  let y = 146 + nameSize + 6;
+  nameLines.forEach((l, i) => {
+    ctx.fillText(l, W / 2, y);
+    if (i < nameLines.length - 1) y += nameSize * 0.98;
+  });
+  if (f.concentration) {
+    y += 38;
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 20);
+    ctx.fillText(f.concentration, W / 2, y);
+  }
+
+  // Bloque principal: frasco a la izquierda, acordes a la derecha
+  const top = y + 34;
+  const boxW = 400;
+  const boxH = 420;
+  ctx.fillStyle = INK.panel;
+  roundRect(ctx, M, top, boxW, boxH, 28);
   ctx.fill();
-  const insp = f.inspiration?.name ? f.inspiration : undefined;
-  const areaH = 420;
-  const bottle = await loadImage(f.image);
   if (bottle) {
-    const ratio = Math.min(314 / bottle.width, (areaH - 56) / bottle.height);
-    const dw = bottle.width * ratio;
-    const dh = bottle.height * ratio;
+    const r = Math.min((boxW - 60) / bottle.width, (boxH - 50) / bottle.height);
+    const dw = bottle.width * r;
+    const dh = bottle.height * r;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.75)';
-    ctx.shadowBlur = 28;
-    ctx.shadowOffsetY = 14;
-    ctx.drawImage(bottle, 72 + (370 - dw) / 2, 150 + (areaH - dh) / 2, dw, dh);
+    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 16;
+    ctx.drawImage(bottle, M + (boxW - dw) / 2, top + (boxH - dh) / 2, dw, dh);
     ctx.restore();
   }
 
-  // Encabezado
-  const rx = 475;
-  const rw = W - rx - 72;
-  const prof = profileOf(f);
+  const rx = M + boxW + 44;
+  const rw = W - M - rx;
   ctx.textAlign = 'left';
-  ctx.fillStyle = C.ember;
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillText((f.brand || 'CASA OLFATIVA').toUpperCase(), rx, 195);
-  ctx.fillStyle = C.cream;
-  ctx.font = `500 48px ${FONT}`;
-  let ty = 252;
-  for (const line of wrap(ctx, (f.name || 'Fragancia').toUpperCase(), rw).slice(0, insp ? 2 : 3)) {
-    ctx.fillText(line, rx, ty);
-    ty += 52;
-  }
+  ctx.fillStyle = INK.ivory;
+  ctx.font = serif(30);
+  ctx.fillText('Acordes principales', rx, top + 30);
 
-  ty += 8;
-  let bx = rx;
-  ctx.font = `500 18px ${FONT}`;
-  for (const b of [f.concentration || 'EDP', f.gender || 'Unisex']) {
-    const bw = ctx.measureText(b).width + 32;
-    ctx.strokeStyle = C.cream;
-    roundRect(ctx, bx, ty, bw, 38, 19);
-    ctx.stroke();
-    ctx.fillStyle = C.cream;
-    ctx.fillText(b, bx + 16, ty + 25);
-    bx += bw + 12;
+  const scores = familyScores(f).slice(0, 5);
+  const max = scores[0]?.n || 1;
+  let by = top + 56;
+  const barH = 42;
+  if (!scores.length) {
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 19);
+    ctx.fillText('Acordes equilibrados de la casa', rx, by + 28);
   }
-
-  ty += 62;
-  const stats = [
-    { k: 'DURACIÓN', v: prof.duracion },
-    { k: 'ESTELA', v: prof.estela },
-    { k: 'RATING', v: `★ ${prof.rating} / 5` },
-  ];
-  const colW = (rw - 20) / 3;
-  stats.forEach((st, i) => {
-    const sx = rx + i * (colW + 10);
-    ctx.fillStyle = alpha(C.bark, 0.6);
-    roundRect(ctx, sx, ty, colW, 84, 16);
+  scores.forEach((s, i) => {
+    const fam = FAMILY_BY_KEY.get(s.key)!;
+    const w = Math.max(rw * 0.38, rw * (s.n / max) * (1 - i * 0.07));
+    const col = fam.colors[0];
+    ctx.fillStyle = col;
+    roundRect(ctx, rx, by, w, barH, 10);
     ctx.fill();
-    ctx.fillStyle = C.sand;
-    ctx.font = `500 13px ${FONT}`;
-    ctx.fillText(st.k, sx + 14, ty + 28);
-    ctx.fillStyle = i === 2 ? C.ember : C.cream;
-    ctx.fillText(fitFont(ctx, String(st.v || ''), colW - 28, 500, 20, 15), sx + 14, ty + 62);
+    ctx.fillStyle = luminance(col) > 0.6 ? '#1b1712' : '#ffffff';
+    ctx.font = sans(500, 20);
+    ctx.fillText(ACCORD[s.key], rx + 16, by + 28);
+    by += barH + 10;
   });
 
-  ty += 112;
-  ctx.fillStyle = C.sand;
-  ctx.font = `400 19px ${FONT}`;
-  // Clima y Ocasión: en una línea si caben; si no, cada uno en la suya, siempre dentro de la ficha.
-  const clima = `Clima: ${prof.clima.trim()}`;
-  const ocasion = `Ocasión: ${prof.ocasion.trim()}`;
-  const together = `${clima}   •   ${ocasion}`;
-  if (ctx.measureText(together).width <= rw) ctx.fillText(together, rx, ty);
-  else {
-    ctx.fillText(fitWidth(ctx, clima, rw), rx, ty);
-    // La ocasión puede ocupar hasta 2 renglones; lo que sobre termina en "…"
-    const lines = wrap(ctx, ocasion, rw);
-    lines.slice(0, 2).forEach((l, i) => {
-      ty += 28;
-      ctx.fillText(i === 1 && lines.length > 2 ? fitWidth(ctx, `${l} ${lines.slice(2).join(' ')}`, rw) : fitWidth(ctx, l, rw), rx, ty);
-    });
-  }
+  // Día / noche, debajo de los acordes
+  const dn = dayShare(prof.ocasion, prof.clima);
+  const dy = top + boxH - 50;
+  ctx.fillStyle = INK.muted;
+  ctx.font = sans(400, 18);
+  ctx.fillText('☀️ Día', rx, dy);
+  ctx.textAlign = 'right';
+  ctx.fillText('Noche 🌙', rx + rw, dy);
+  ctx.textAlign = 'left';
+  ctx.save();
+  roundRect(ctx, rx, dy + 14, rw, 16, 8);
+  ctx.clip();
+  ctx.fillStyle = '#e9c46a';
+  ctx.fillRect(rx, dy + 14, rw * dn, 16);
+  ctx.fillStyle = '#4a5a8c';
+  ctx.fillRect(rx + rw * dn, dy + 14, rw * (1 - dn), 16);
+  ctx.restore();
 
-  // "Inspirado en…": mini tarjeta con la miniatura del original, debajo de Clima / Ocasión
-  let py = 610;
-  if (insp) {
-    const cardTop = ty + 18;
-    await drawInspiration(ctx, C, insp, rx, cardTop, rw, inspirationCardHeight(insp));
-    py = Math.max(py, cardTop + inspirationCardHeight(insp) + 34);
-  }
-  // Si la pirámide se recorrió hacia abajo, sus filas se compactan para no tocar el pie.
-  const shifted = py > 610;
-  const rowGap = shifted ? 10 : 15;
-  const rowH = shifted ? Math.max(152, Math.min(165, (H - 155 - 18 - (py + 24) - 2 * rowGap) / 3)) : 165;
-  ctx.fillStyle = C.cream;
-  ctx.font = `500 20px ${FONT}`;
-  ctx.fillText('PIRÁMIDE OLFATIVA', 72, py);
-  ctx.strokeStyle = C.cork;
-  ctx.setLineDash([6, 6]);
-  ctx.beginPath();
-  ctx.moveTo(300, py - 7);
-  ctx.lineTo(W - 72, py - 7);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const pyramid = pyramidFor(f)!;
-  const levels = [
-    { label: 'NOTAS DE SALIDA', notes: pyramid.top, emo: '🌿' },
-    { label: 'NOTAS DE CORAZÓN', notes: pyramid.mid, emo: '🌸' },
-    { label: 'NOTAS DE FONDO', notes: pyramid.base, emo: '🪵' },
+  // Fila de datos: calificación, longevidad, estela
+  let sy = top + boxH + 26;
+  const stats = [
+    { icon: '★', v: `${prof.rating} / 5`, k: 'calificación', c: INK.gold },
+    { icon: '⌛', v: prof.duracion, k: 'longevidad', c: INK.ivory },
+    { icon: '〰', v: prof.estela, k: 'estela', c: INK.ivory },
   ];
-  py += 24;
-  for (const lvl of levels) {
-    ctx.fillStyle = alpha(C.bark, 0.35);
-    roundRect(ctx, 72, py, W - 144, rowH, 22);
+  const sw = (W - 2 * M - 2 * 16) / 3;
+  stats.forEach((st, i) => {
+    const sx = M + i * (sw + 16);
+    ctx.fillStyle = INK.panel;
+    roundRect(ctx, sx, sy, sw, 92, 20);
     ctx.fill();
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.sand;
-    ctx.font = `500 14px ${FONT}`;
-    ctx.fillText(lvl.label, 96, py + 28);
+    ctx.fillStyle = st.c;
+    ctx.font = sans(400, 30);
+    ctx.fillText(st.icon, sx + 20, sy + 56);
+    ctx.fillStyle = INK.ivory;
+    ctx.fillText(fitFont(ctx, String(st.v || '—'), sw - 86, 500, 26, 16), sx + 66, sy + 46);
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 16);
+    ctx.fillText(st.k, sx + 66, sy + 72);
+  });
 
-    const shown = lvl.notes.slice(0, 6);
-    if (!shown.length) {
-      ctx.fillStyle = C.sand;
-      ctx.font = `400 18px ${FONT}`;
-      ctx.fillText('Acordes equilibrados de la casa', 96, py + 95);
-    } else {
-      const cardW = 132;
-      const cardH = 112;
-      const gap = 14;
-      let nx = Math.max(96, (W - (shown.length * cardW + (shown.length - 1) * gap)) / 2);
-      const ny = py + 40;
-      for (const note of shown) {
-        const img = await loadImage(note.img || guessImage(note.t));
-        ctx.save();
-        roundRect(ctx, nx, ny, cardW, cardH, 16);
-        ctx.clip();
-        ctx.fillStyle = C.bark;
-        ctx.fillRect(nx, ny, cardW, cardH);
-        if (img) {
-          const sc = Math.max(cardW / img.width, cardH / img.height);
-          ctx.drawImage(img, nx + (cardW - img.width * sc) / 2, ny + (cardH - img.height * sc) / 2, img.width * sc, img.height * sc);
-        } else {
-          ctx.font = '42px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(note.e || lvl.emo, nx + cardW / 2, ny + 62);
-        }
-        const ov = ctx.createLinearGradient(0, ny + 30, 0, ny + cardH);
-        ov.addColorStop(0, 'rgba(0,0,0,0)');
-        ov.addColorStop(1, 'rgba(0,0,0,0.88)');
-        ctx.fillStyle = ov;
-        ctx.fillRect(nx, ny, cardW, cardH);
-        ctx.fillStyle = '#ffffff'; // siempre blanco: va sobre la sombra oscura de la foto
-        ctx.font = `500 15px ${FONT}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(clip(note.t, 15), nx + cardW / 2, ny + cardH - 12);
-        ctx.restore();
-        nx += cardW + gap;
+  // Estaciones
+  sy += 92 + 22;
+  const seasons = seasonWeights(prof.clima);
+  const cw = (W - 2 * M - 3 * 16) / 4;
+  seasons.forEach((s, i) => {
+    const sx = M + i * (cw + 16);
+    ctx.fillStyle = s.w >= 0.8 ? INK.ivory : INK.muted;
+    ctx.font = sans(400, 18);
+    ctx.fillText(`${s.icon} ${s.label}`, sx, sy + 20);
+    ctx.fillStyle = INK.line;
+    roundRect(ctx, sx, sy + 32, cw, 10, 5);
+    ctx.fill();
+    ctx.fillStyle = s.w >= 0.8 ? INK.gold : 'rgba(201,164,92,0.45)';
+    roundRect(ctx, sx, sy + 32, Math.max(14, cw * s.w), 10, 5);
+    ctx.fill();
+  });
+  sy += 64;
+
+  // Inspirado en (si aplica)
+  const insp = f.inspiration?.name ? f.inspiration : undefined;
+  if (insp) {
+    const sim = similarityOf(insp.similarity);
+    const refs = inspirationRefs(insp).slice(0, 3);
+    const thumbs = await Promise.all(refs.map((r) => loadImage(r.image)));
+    ctx.fillStyle = INK.panel;
+    roundRect(ctx, M, sy, W - 2 * M, 66, 18);
+    ctx.fill();
+    let tx = M + 12;
+    thumbs.forEach((img) => {
+      ctx.fillStyle = 'rgba(242,235,221,0.08)';
+      roundRect(ctx, tx, sy + 8, 50, 50, 12);
+      ctx.fill();
+      if (img) {
+        const r = Math.min(42 / img.width, 42 / img.height);
+        ctx.drawImage(img, tx + (50 - img.width * r) / 2, sy + 8 + (50 - img.height * r) / 2, img.width * r, img.height * r);
       }
-    }
-    py += rowH + rowGap;
+      tx += 58;
+    });
+    ctx.fillStyle = INK.gold;
+    ctx.font = sans(500, 17);
+    const lead = refs.length > 1 ? 'Híbrido inspirado en' : 'Inspirado en';
+    ctx.fillText(lead, tx + 6, sy + 28);
+    ctx.fillStyle = INK.ivory;
+    ctx.font = sans(500, 20);
+    const t = refs.length > 1 ? inspirationTitle(insp) : [insp.brand, insp.name].filter(Boolean).join(' · ');
+    ctx.fillText(fitWidth(ctx, t, W - M - tx - 200), tx + 6, sy + 52);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 17);
+    ctx.fillText(`Parecido: ${sim.label}`, W - M - 18, sy + 40);
+    ctx.textAlign = 'left';
+    sy += 66 + 22;
   }
 
-  // Pie con precios
-  const footY = H - 155;
-  ctx.fillStyle = C.bark;
-  roundRect(ctx, 72, footY, W - 144, 92, 22);
-  ctx.fill();
+  // Notas: todas, en círculos, por pisos
+  const pyramid = pyramidFor(f) ?? { top: [], mid: [], base: [] };
+  const levels = [
+    { label: 'Salida', sub: 'al aplicar', notes: pyramid.top },
+    { label: 'Corazón', sub: 'a la hora', notes: pyramid.mid },
+    { label: 'Fondo', sub: 'lo que queda', notes: pyramid.base },
+  ].filter((l) => l.notes.length);
+  ctx.fillStyle = INK.ivory;
+  ctx.font = serif(30);
+  ctx.fillText('Notas', M, sy + 26);
+  sy += 44;
+  const labW = 150;
+  const areaW = W - 2 * M - labW;
+  const gap = 14;
+  const total = levels.reduce((n, l) => n + l.notes.length, 0);
+  const d = total <= 12 ? 86 : total <= 24 ? 70 : 58;
+  const per = Math.max(1, Math.floor((areaW + gap) / (d + gap)));
+  const imgs = await Promise.all(levels.flatMap((l) => l.notes.map((n) => loadImage(n.img || guessImage(n.t)))));
+  let k = 0;
+  for (const lvl of levels) {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = INK.ivory;
+    ctx.font = serif(24);
+    ctx.fillText(lvl.label, M, sy + d / 2 + 2);
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 15);
+    ctx.fillText(lvl.sub, M, sy + d / 2 + 24);
+    lvl.notes.forEach((note, i) => {
+      const col = i % per;
+      const row = Math.floor(i / per);
+      const cx = M + labW + col * (d + gap);
+      const cy = sy + row * (d + 30);
+      const img = imgs[k++];
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx + d / 2, cy + d / 2, d / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(242,235,221,0.08)';
+      ctx.fill();
+      ctx.clip();
+      if (img) {
+        const sc = Math.max(d / img.width, d / img.height);
+        ctx.drawImage(img, cx + (d - img.width * sc) / 2, cy + (d - img.height * sc) / 2, img.width * sc, img.height * sc);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `${Math.round(d * 0.45)}px sans-serif`;
+        ctx.fillText(note.e || '•', cx + d / 2, cy + d * 0.64);
+      }
+      ctx.restore();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = INK.ivory;
+      ctx.font = sans(400, Math.max(12, Math.min(16, Math.round(d * 0.17))));
+      ctx.fillText(fitWidth(ctx, note.t, d + gap - 4), cx + d / 2, cy + d + 20);
+    });
+    sy += Math.ceil(lvl.notes.length / per) * (d + 30) + 12;
+  }
+  if (!levels.length) {
+    ctx.fillStyle = INK.muted;
+    ctx.font = sans(400, 19);
+    ctx.fillText('Acordes equilibrados de la casa', M, sy + 20);
+    sy += 40;
+  }
+  const footY = Math.max(sy + 16, 1350 - 112);
+
+  // Pie con precios y contacto
+  ctx.fillStyle = INK.line;
+  ctx.fillRect(M, footY, W - 2 * M, 1);
   const priceList = sellableKeys(sizes)
-    .map((k) => {
-      const p = f.prices?.[k];
-      return p && Number(p.price) > 0 ? `${sizeLabel(sizes, k)}: ${formatPrice(Number(p.price))}` : null;
+    .map((key) => {
+      const p = f.prices?.[key];
+      return p && Number(p.price) > 0 ? `${sizeLabel(sizes, key)} ${formatPrice(Number(p.price))}` : null;
     })
     .filter(Boolean)
     .slice(0, 4)
-    .join('   •   ');
+    .join('    ');
   ctx.textAlign = 'center';
-  ctx.fillStyle = C.cream;
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillText(f.comingSoon ? '⏳ PRÓXIMAMENTE EN CATÁLOGO — APARTA TU AVISO' : priceList || 'Consulta disponibilidad y precios por WhatsApp', W / 2, footY + 40);
-  ctx.fillStyle = C.sand;
-  ctx.font = `400 17px ${FONT}`;
-  ctx.fillText(`Pedidos WhatsApp: ${config.whatsapp || ''}   •   IG: ${config.instagram || ''}`, W / 2, footY + 72);
+  ctx.fillStyle = INK.gold;
+  ctx.font = sans(500, 22);
+  ctx.fillText(f.comingSoon ? 'Próximamente en catálogo' : priceList || 'Consulta precios por WhatsApp', W / 2, footY + 44);
+  ctx.fillStyle = INK.muted;
+  ctx.font = sans(400, 17);
+  const contact = [config.whatsapp && `WhatsApp ${config.whatsapp}`, config.instagram && `IG ${config.instagram}`].filter(Boolean).join('    ');
+  ctx.fillText(contact, W / 2, footY + 76);
 
-  const blob = await new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png'));
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = footY + 112;
+  out.getContext('2d')!.drawImage(cv, 0, 0);
+  const blob = await new Promise<Blob | null>((res) => out.toBlob(res, 'image/png'));
   if (!blob) throw new Error('No se pudo exportar la imagen');
   return blob;
 }
