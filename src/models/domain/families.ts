@@ -114,12 +114,17 @@ const hit = (text: string, word: string) =>
  * Cuenta cuántas notas de cada familia aparecen.
  */
 export function familiesOf(f: Pick<Fragrance, 'notes'> & { pyramid?: Fragrance['pyramid'] }): FamilyKey[] {
+  return familyScores(f)
+    .slice(0, 4)
+    .map((x) => x.key);
+}
+
+/** Cuántas notas de cada familia tiene el perfume (de la más presente a la menos); sirve para las barras de acordes. */
+export function familyScores(f: Pick<Fragrance, 'notes'> & { pyramid?: Fragrance['pyramid'] }): Array<{ key: FamilyKey; n: number }> {
   const text = notesTextOf(f).replace(/notas de (salida|corazon|fondo)/g, ' ');
   return FAMILIES.map((fam) => ({ key: fam.key, n: fam.words.filter((w) => hit(text, w)).length * (fam.key === 'oud' ? 2 : 1) }))
     .filter((x) => x.n > 0)
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 4)
-    .map((x) => x.key);
+    .sort((a, b) => b.n - a.n);
 }
 
 /** Etiqueta para el link /familia/<key> */
