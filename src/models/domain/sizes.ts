@@ -54,6 +54,7 @@ export function presentationLabel(sizes: SizeConfig[], f: Fragrance, key: string
 export function minSizePrice(sizes: SizeConfig[], f: Fragrance): number {
   const o = activeOffer(f);
   const values = sizes
+    .filter((s) => sizePrice(f, s.key)?.mode !== 'oculto')
     .map((s) => Number(sizePrice(f, s.key)?.price) || 0)
     .filter((v) => v > 0)
     .map((v) => (o ? offerPrice(v, o.percent) : v));
