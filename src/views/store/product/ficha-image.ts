@@ -474,6 +474,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
   const priceList = sellableKeys(sizes)
     .map((key) => {
       const p = f.prices?.[key];
+      if (p && 'mode' in p && p.mode === 'oculto') return null;
       return p && Number(p.price) > 0 ? `${sizeLabel(sizes, key)} ${formatPrice(Number(p.price))}` : null;
     })
     .filter(Boolean)
