@@ -96,7 +96,15 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, 
 }
 
 
-const INK = { bg: '#070707', panel: 'rgba(242,235,221,0.05)', line: 'rgba(242,235,221,0.12)', ivory: '#f2ebdd', muted: '#a39a8a', gold: '#c9a45c' };
+export type FichaMode = 'oscura' | 'clara';
+
+/** Colores de la ficha: versión oscura (fondo negro) y clara (fondo marfil) para estados en modo oscuro o modo día. */
+const PALETTES = {
+  oscura: { bg: '#070707', panel: 'rgba(242,235,221,0.05)', line: 'rgba(242,235,221,0.12)', chip: 'rgba(242,235,221,0.08)', ivory: '#f2ebdd', muted: '#a39a8a', gold: '#c9a45c', goldSoft: 'rgba(201,164,92,0.45)', shadow: 'rgba(0,0,0,0.7)', emoji: '#ffffff' },
+  clara: { bg: '#f7f2e9', panel: 'rgba(27,23,18,0.05)', line: 'rgba(27,23,18,0.14)', chip: 'rgba(27,23,18,0.07)', ivory: '#1b1712', muted: '#6b6255', gold: '#97722c', goldSoft: 'rgba(151,114,44,0.4)', shadow: 'rgba(60,45,20,0.35)', emoji: '#1b1712' },
+} as const;
+
+let INK: (typeof PALETTES)[FichaMode] = PALETTES.oscura;
 
 /** Nombre corto de cada familia, como los "acordes principales" de Fragrantica. */
 const ACCORD: Record<FamilyKey, string> = {
@@ -179,7 +187,8 @@ function seasonWeights(clima: string) {
   ].map((s) => ({ ...s, w: t.includes(s.k) ? 1 : all ? 0.8 : 0.28 }));
 }
 
-export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes: SizeConfig[], formatPrice: (n: number) => string): Promise<Blob> {
+export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes: SizeConfig[], formatPrice: (n: number) => string, mode: FichaMode = 'oscura'): Promise<Blob> {
+  INK = PALETTES[mode];
   const W = 1080;
   // Se dibuja en un lienzo alto y al final se recorta a lo que ocupó (mínimo 1080×1350, formato de Instagram)
   const H = 2600;
@@ -263,7 +272,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
     const dw = bottle.width * r;
     const dh = bottle.height * r;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.7)';
+    ctx.shadowColor = INK.shadow;
     ctx.shadowBlur = 30;
     ctx.shadowOffsetY = 16;
     ctx.drawImage(bottle, M + (boxW - dw) / 2, top + (boxH - dh) / 2, dw, dh);
@@ -352,7 +361,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
     ctx.fillStyle = INK.line;
     roundRect(ctx, sx, sy + 32, cw, 10, 5);
     ctx.fill();
-    ctx.fillStyle = s.w >= 0.8 ? INK.gold : 'rgba(201,164,92,0.45)';
+    ctx.fillStyle = s.w >= 0.8 ? INK.gold : INK.goldSoft;
     roundRect(ctx, sx, sy + 32, Math.max(14, cw * s.w), 10, 5);
     ctx.fill();
   });
@@ -369,7 +378,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
     ctx.fill();
     let tx = M + 12;
     thumbs.forEach((img) => {
-      ctx.fillStyle = 'rgba(242,235,221,0.08)';
+      ctx.fillStyle = INK.chip;
       roundRect(ctx, tx, sy + 8, 50, 50, 12);
       ctx.fill();
       if (img) {
@@ -431,7 +440,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
       ctx.beginPath();
       ctx.arc(cx + d / 2, cy + d / 2, d / 2, 0, Math.PI * 2);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(242,235,221,0.08)';
+      ctx.fillStyle = INK.chip;
       ctx.fill();
       ctx.clip();
       if (img) {
@@ -439,7 +448,7 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
         ctx.drawImage(img, cx + (d - img.width * sc) / 2, cy + (d - img.height * sc) / 2, img.width * sc, img.height * sc);
       } else {
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = INK.emoji;
         ctx.font = `${Math.round(d * 0.45)}px sans-serif`;
         ctx.fillText(note.e || '•', cx + d / 2, cy + d * 0.64);
       }
@@ -489,8 +498,8 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
 }
 
 /** Comparte la ficha en móvil o la descarga en escritorio. */
-export async function shareOrDownloadFicha(blob: Blob, f: Fragrance): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const fileName = `Ficha-${fragranceSlug(f) || 'perfume'}.png`;
+export async function shareOrDownloadFicha(blob: Blob, f: Fragrance, mode: FichaMode = 'oscura'): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const fileName = `Ficha-${fragranceSlug(f) || 'perfume'}-${mode}.png`;
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
     try {
