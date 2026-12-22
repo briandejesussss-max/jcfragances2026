@@ -123,10 +123,15 @@ export function AtelierHero({ ids, newIds = [] }: { ids: string[]; newIds?: stri
           const dx = e.clientX - (startX.current ?? e.clientX);
           if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
           startX.current = null;
+          // Al soltar el dedo sigue pasando sola; con mouse solo se pausa mientras está encima
+          if (e.pointerType !== 'mouse') setPaused(false);
         }}
-        onPointerCancel={() => (startX.current = null)}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onPointerCancel={() => {
+          startX.current = null;
+          setPaused(false);
+        }}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
       >
         <Link key={f.id} href={href} className="at-foto" aria-label={`Ver ${f.brand} ${f.name}`} draggable={false}>
           {f.bgImage ? (

@@ -5,7 +5,7 @@ import type { FragranceSummary, HomeConfig, HomeOccasion, InstagramPhoto } from 
 
 export const MAX_CAROUSEL = 6;
 /** Perfumes nuevos que entran solos al carrusel (los más recientes primero). */
-export const MAX_AUTO_NEW = 3;
+export const MAX_AUTO_NEW = 6;
 /** Tope total del carrusel: por defecto, mínimo y máximo que se puede elegir en el panel. */
 export const DEFAULT_CAROUSEL_MAX = 6;
 export const CAROUSEL_MAX_RANGE = [3, 10] as const;
@@ -66,7 +66,12 @@ export function resolveCarousel(home: HomeConfig | undefined, fragrances: Fragra
   const newIds = newArrivals(home, fragrances, now);
   const chosen = (home?.carouselIds ?? []).filter((id) => ok.has(id));
   // Los nuevos van primero y empujan fuera a los últimos elegidos: nunca pasa del tope
-  if (newIds.length || chosen.length) return { ids: [...new Set([...newIds, ...chosen])].slice(0, carouselMaxOf(home)), newIds };
+  if (newIds.length || chosen.length) {
+    // Los elegidos en el panel siempre entran; los nuevos llenan el resto de lugares
+    const room = Math.max(0, carouselMaxOf(home) - chosen.length);
+    const fresh = newIds.filter((id) => !chosen.includes(id)).slice(0, room);
+    return { ids: [...fresh, ...chosen], newIds };
+  }
   const newest = [...ok.values()].sort((a, b) => createdTimestamp(b.id) - createdTimestamp(a.id)).map((f) => f.id);
   return { ids: [...new Set([home?.featuredId, ...newest].filter((id): id is string => !!id && ok.has(id)))].slice(0, Math.min(5, carouselMaxOf(home))), newIds: [] };
 }
