@@ -373,34 +373,37 @@ export async function renderFichaImage(f: Fragrance, config: StoreConfig, sizes:
     const sim = similarityOf(insp.similarity);
     const refs = inspirationRefs(insp).slice(0, 3);
     const thumbs = await Promise.all(refs.map((r) => loadImage(r.image)));
+    // Foto del perfume original grande, para que se reconozca de un vistazo
+    const BOX = 130;
+    const ROW = BOX + 20;
     ctx.fillStyle = INK.panel;
-    roundRect(ctx, M, sy, W - 2 * M, 66, 18);
+    roundRect(ctx, M, sy, W - 2 * M, ROW, 22);
     ctx.fill();
-    let tx = M + 12;
+    let tx = M + 10;
+    const box = refs.length > 1 ? 100 : BOX;
     thumbs.forEach((img) => {
       ctx.fillStyle = INK.chip;
-      roundRect(ctx, tx, sy + 8, 50, 50, 12);
+      roundRect(ctx, tx, sy + (ROW - box) / 2, box, box, 18);
       ctx.fill();
       if (img) {
-        const r = Math.min(42 / img.width, 42 / img.height);
-        ctx.drawImage(img, tx + (50 - img.width * r) / 2, sy + 8 + (50 - img.height * r) / 2, img.width * r, img.height * r);
+        const r = Math.min((box - 14) / img.width, (box - 14) / img.height);
+        ctx.drawImage(img, tx + (box - img.width * r) / 2, sy + (ROW - box) / 2 + (box - img.height * r) / 2, img.width * r, img.height * r);
       }
-      tx += 58;
+      tx += box + 10;
     });
+    const midY = sy + ROW / 2;
     ctx.fillStyle = INK.gold;
-    ctx.font = sans(500, 17);
+    ctx.font = sans(500, 19);
     const lead = refs.length > 1 ? 'Híbrido inspirado en' : 'Inspirado en';
-    ctx.fillText(lead, tx + 6, sy + 28);
+    ctx.fillText(lead, tx + 10, midY - 22);
     ctx.fillStyle = INK.ivory;
-    ctx.font = sans(500, 20);
     const t = refs.length > 1 ? inspirationTitle(insp) : [insp.brand, insp.name].filter(Boolean).join(' · ');
-    ctx.fillText(fitWidth(ctx, t, W - M - tx - 200), tx + 6, sy + 52);
-    ctx.textAlign = 'right';
+    ctx.font = sans(500, 30);
+    ctx.fillText(fitWidth(ctx, t, W - M - tx - 30), tx + 10, midY + 12);
     ctx.fillStyle = INK.muted;
     ctx.font = sans(400, 17);
-    ctx.fillText(`Parecido: ${sim.label}`, W - M - 18, sy + 40);
-    ctx.textAlign = 'left';
-    sy += 66 + 22;
+    ctx.fillText(`Parecido: ${sim.label}`, tx + 10, midY + 42);
+    sy += ROW + 22;
   }
 
   // Notas: todas, en círculos, por pisos
