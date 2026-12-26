@@ -21,7 +21,7 @@ export const cellJr4: Fragrance = {
     '3ml': { price: 190, inStock: true },
     '5ml': { price: 290, inStock: true },
     '10ml': { price: 550, inStock: true },
-    bottle: { price: 1500, type: 'linea', inStock: true, onDemand: true },
+    bottle: { price: 1500, type: 'linea', inStock: true, onDemand: false },
   },
   pyramid: {
     top: [
