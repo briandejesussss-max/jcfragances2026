@@ -34,7 +34,7 @@ const loadCatalog = unstable_cache(
     // Las archivadas no existen para la tienda (ni catálogo, ni portada, ni ficha)
     return { config, fragrances: all.filter((f) => !f.archived) };
   },
-  ['catalog-v6'],
+  ['catalog-v7'],
   { tags: [CATALOG_TAG], revalidate: REVALIDATE_SECONDS },
 );
 
