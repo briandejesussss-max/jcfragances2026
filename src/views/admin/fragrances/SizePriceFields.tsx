@@ -1,6 +1,6 @@
 'use client';
 
-import { isUnitKind } from '@/models/domain/sizes';
+import { isDecant, isUnitKind } from '@/models/domain/sizes';
 import type { BottlePrice, Fragrance, SizeConfig, SizePrice, Stock } from '@/models/types';
 import { Checkbox, Input, Label, Select } from '@/views/shared/Field';
 import { cn } from '@/lib/utils/cn';
@@ -20,8 +20,40 @@ export function SizePriceFields({ sizes, prices, stock, onPrices, onStock }: Pro
   const sizeP = (k: string) => (prices[k] as SizePrice | undefined) ?? { price: 0, inStock: true };
   const bottle: BottlePrice = prices.bottle ?? { price: 0, inStock: false, type: 'linea' };
 
+  const decants = sizes.filter((s) => !s.partial && isDecant(sizes, s.key));
+  const onlyBottle = decants.length > 0 && decants.every(({ key }) => sizeP(key).mode === 'oculto');
+  const canRestore = decants.some(({ key }) => sizeP(key).restoreMode);
+
+  const toggleOnlyBottle = () => {
+    const next: Fragrance['prices'] = { ...prices };
+    for (const { key } of decants) {
+      const p = sizeP(key);
+      if (!onlyBottle) {
+        // Las presentaciones ocultas individualmente se quedan como están.
+        if (p.mode === 'oculto') continue;
+        next[key] = {
+          ...p,
+          mode: 'oculto',
+          restoreMode: prices[key] ? p.mode ?? 'normal' : 'sinConfigurar',
+        };
+      } else {
+        if (canRestore && !p.restoreMode) continue;
+        const restored = { ...p };
+        delete restored.restoreMode;
+        if (p.restoreMode === 'pedido') restored.mode = 'pedido';
+        else delete restored.mode;
+        // No borrar un precio que se haya capturado desde la calculadora.
+        if (p.restoreMode === 'sinConfigurar' && restored.price === 0 && restored.inStock && !restored.eta)
+          delete next[key];
+        else next[key] = restored;
+      }
+    }
+    onPrices(next);
+  };
+
   const setSize = (k: string, patch: Partial<SizePrice> & { mode?: SizePrice['mode'] | 'normal' }) => {
     const next: SizePrice = { ...sizeP(k), ...patch } as SizePrice;
+    if (patch.mode) delete next.restoreMode;
     if ((patch.mode as string) === 'normal') {
       delete next.mode;
       delete next.eta;
@@ -40,8 +72,43 @@ export function SizePriceFields({ sizes, prices, stock, onPrices, onStock }: Pro
   return (
     <div className="space-y-3">
       <Label>Precios por presentación</Label>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {decants.length > 0 && (
+        <div className={cn('rounded-xl border p-3', onlyBottle ? 'border-ember/50 bg-ember/5' : 'border-cork')}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={onlyBottle}
+            aria-label="Solo botella completa"
+            onClick={toggleOnlyBottle}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left"
+          >
+            <span>
+              <span className="block text-sm font-medium text-cream">Solo botella completa</span>
+              <span className="block text-xs text-sand">Oculta los decants. Las piezas y parciales no cambian.</span>
+            </span>
+            <span aria-hidden="true" className={cn('w-11 shrink-0 rounded-full p-1', onlyBottle ? 'bg-ember' : 'bg-cork')}>
+              <span className={cn('block size-4 rounded-full bg-cream transition-transform', onlyBottle && 'translate-x-5')} />
+            </span>
+          </button>
+          {onlyBottle && (
+            <div className="mt-2 flex flex-wrap gap-2 text-xs text-sand">
+              {decants.map(({ key, label }) => (
+                <span key={key} className="rounded-lg border border-cork bg-walnut px-2 py-1">
+                  {label} · {sizeP(key).price > 0 ? `$${sizeP(key).price}` : 'Sin precio'}
+                </span>
+              ))}
+              <p className="w-full">
+                {canRestore
+                  ? 'Precios y existencias intactos. Al desactivar se recuperan los modos anteriores.'
+                  : 'Todos se ocultaron manualmente. Al desactivar pasarán a venta normal.'}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2 empty:hidden sm:grid-cols-3">
         {sizes.map((s) => {
+          if (onlyBottle && decants.includes(s)) return null;
           const p = sizeP(s.key);
           const unit = isUnitKind(s.kind);
           const partial = s.kind === 'parcial';

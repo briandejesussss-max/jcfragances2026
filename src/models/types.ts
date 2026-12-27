@@ -19,6 +19,8 @@ export interface SizePrice {
   /** Solo presentaciones "parcial": ml que le quedan a la botella usada. */
   ml?: number;
   mode?: Exclude<SizeMode, 'normal'>;
+  /** Solo para deshacer la ocultación en grupo, incluso después de guardar. */
+  restoreMode?: 'normal' | 'pedido' | 'sinConfigurar';
   eta?: string;
 }
 

@@ -31,6 +31,9 @@ export const sellableKeys = (sizes: SizeConfig[]) => [...sizes.map((s) => s.key)
 export const sizePrice = (f: Fragrance, key: string): SizePrice | undefined =>
   key === BOTTLE ? undefined : (f.prices?.[key] as SizePrice | undefined);
 
+export const hasVisibleDecants = (sizes: SizeConfig[], f: Fragrance) =>
+  sizes.some((s) => !s.partial && isDecant(sizes, s.key) && sizePrice(f, s.key)?.mode !== 'oculto');
+
 export const bottlePrice = (f: Fragrance): BottlePrice | undefined => f.prices?.bottle;
 
 export const isTesterBottle = (f: Fragrance | undefined) => bottlePrice(f as Fragrance)?.type === 'tester';
@@ -160,7 +163,11 @@ function baseSizeState(f: Fragrance, key: string, sizes: SizeConfig[], reserved:
 export function stockNotices(f: Fragrance, sizes: SizeConfig[], lowMlThreshold: number, reserved: Reserved): string[] {
   const out: string[] = [];
   if (isTesterBottle(f) && Number(bottlePrice(f)?.price) > 0) out.push('🧪 La botella completa es versión tester (no de línea)');
-  if (hasMlStock(f) && sizes.some((s) => isDecant(sizes, s.key) && Number(sizePrice(f, s.key)?.price) > 0)) {
+  const hasVisibleDecant = sizes.some(({ key }) => {
+    const p = sizePrice(f, key);
+    return isDecant(sizes, key) && p?.mode !== 'oculto' && Number(p?.price) > 0;
+  });
+  if (hasMlStock(f) && hasVisibleDecant) {
     const a = availableMl(f, reserved);
     if (a <= 0) out.push('🚫 Decants agotados');
     else if (a <= lowMlThreshold) out.push(`⚠️ Pocos ml disponibles: solo ${formatMl(a)} ml`);

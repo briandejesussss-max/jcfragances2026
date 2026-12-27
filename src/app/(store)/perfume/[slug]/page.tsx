@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCatalog, getFragranceBySlug, getFragranceReviews } from '@/controllers/catalog.controller';
+import { hasVisibleDecants, sizesOf } from '@/models/domain/sizes';
 import { fragranceSlug } from '@/lib/utils/slug';
 import { ProductView } from '@/views/store/product/ProductView';
 
@@ -22,7 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const f = await getFragranceBySlug(slug);
   if (!f) return { title: 'Fragancia no encontrada' };
-  const description = `${f.brand} ${f.name} (${f.concentration || 'EDP'}) en decants y botella. ${f.notes ?? ''}`.slice(0, 160);
+  const { config } = await getCatalog();
+  const formats = hasVisibleDecants(sizesOf(config), f) ? ' en decants y botella' : '';
+  const description = `${f.brand} ${f.name} (${f.concentration || 'EDP'})${formats}. ${f.notes ?? ''}`.slice(0, 160);
   return {
     title: `${f.brand} ${f.name}`,
     description,
