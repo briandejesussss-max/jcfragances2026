@@ -34,7 +34,7 @@ const loadCatalog = unstable_cache(
     // Las archivadas no existen para la tienda (ni catálogo, ni portada, ni ficha)
     return { config, fragrances: all.filter((f) => !f.archived) };
   },
-  ['catalog-v8'],
+  ['catalog-v9'],
   { tags: [CATALOG_TAG], revalidate: REVALIDATE_SECONDS },
 );
 
@@ -64,7 +64,7 @@ export async function getFragranceReviews(fragranceId: string): Promise<Review[]
 
 const loadFragrance = unstable_cache(
   async (id: string) => getFragrance(createSupabasePublicClient(), id),
-  ['fragrance-v2'],
+  ['fragrance-v3'],
   { tags: [CATALOG_TAG], revalidate: REVALIDATE_SECONDS },
 );
 
