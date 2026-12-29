@@ -27,7 +27,8 @@ const cssUrl = (u: string) => `url("${u.replace(/"/g, '%22').replace(/\)/g, '%29
 export function ProductView({ fragrance: f, reviews }: { fragrance: Fragrance; reviews: Review[] }) {
   const p = profileOf(f);
   const summary = summarizeReviews(reviews);
-  const bg = (f.bgImage ?? '').trim();
+  // La foto elegida en el panel tiene prioridad sobre las portadas locales.
+  const bg = f.bgImage?.trim() || (f.id === 'frag-1798348468950' ? '/fotos/yara-roll-on-10ml-fondo.jpg' : '');
   return (
     <article className="pb-16">
       <AmbientImage src={bg || undefined} fallback={f.image} />
