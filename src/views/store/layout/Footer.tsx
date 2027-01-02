@@ -1,4 +1,4 @@
-import { AtSign, CircleHelp, MessageCircle, PackageSearch } from 'lucide-react';
+import { AtSign, CircleHelp, MessageCircle, PackageSearch, Quote } from 'lucide-react';
 import Link from 'next/link';
 import { whatsappLink } from '@/lib/utils/whatsapp';
 import type { StoreConfig } from '@/models/types';
@@ -32,6 +32,9 @@ export function Footer({ config }: { config: StoreConfig }) {
           </Link>
           <Link href="/ayuda" className="flex items-center gap-2 hover:text-ember">
             <CircleHelp className="size-4" /> Guía para clientes
+          </Link>
+          <Link href="/#referencias" className="flex items-center gap-2 hover:text-ember">
+            <Quote className="size-4" /> Referencias de clientes
           </Link>
           <FeedbackLink />
         </div>

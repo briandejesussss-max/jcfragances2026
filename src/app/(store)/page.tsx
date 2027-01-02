@@ -5,6 +5,7 @@ import { Catalog } from '@/views/store/catalog/Catalog';
 import { AtelierHero, DecantGuide, TrustLine } from '@/views/store/home/AtelierHome';
 import { BrandsCarousel } from '@/views/store/home/BrandsCarousel';
 import { CuratedShelf } from '@/views/store/home/CuratedShelf';
+import { CustomerReferences } from '@/views/store/home/CustomerReferences';
 import { Hero } from '@/views/store/home/Hero';
 import { InstagramGallery } from '@/views/store/home/InstagramGallery';
 import { RecentlyViewed } from '@/views/store/home/RecentlyViewed';
@@ -42,6 +43,7 @@ export default async function HomePage() {
         <BrandsCarousel />
       </div>
       <div className="hf-instagram">
+        <CustomerReferences />
         <InstagramGallery photos={gallery} handle={config.instagram} url={config.instagramUrl ?? ''} moreUrl={home?.instagramMoreUrl} />
       </div>
     </div>
